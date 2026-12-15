@@ -2,9 +2,9 @@ name: Daily GoalScout Auto Update
 
 on:
   schedule:
-    - cron: "0 6 * * *"
-    - cron: "0 12 * * *"
-  workflow_dispatch: {}
+    - cron: "0 6 * * *"   # 12:00 PM BST (UTC+6)
+    - cron: "0 12 * * *"  # 6:00 PM BST (UTC+6)
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -24,6 +24,7 @@ jobs:
       - name: Run daily match research & filter script
         env:
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+          FOOTBALL_API_KEY: ${{ secrets.FOOTBALL_API_KEY }}
         run: python scripts/fetch_matches.py
 
       - name: Commit and push updated matches.json
@@ -31,5 +32,5 @@ jobs:
           git config --local user.email "action@github.com"
           git config --local user.name "GoalScout Bot"
           git add matches.json
-          git diff --staged --quiet || git commit -m "Auto-update daily matches.json (BST)"
+          git diff --staged --quiet || git commit -m "Auto-update matches.json [BST schedule]"
           git push
