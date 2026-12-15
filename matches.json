@@ -1,8 +1,8 @@
 {
-  "updated_at_bst": "2026-12-15 11:56 BST",
+  "updated_at_bst": "2026-12-15 12:03 BST",
   "target_date": "2026-12-15",
   "next_day_cutoff_bst": "2026-12-16 05:00",
-  "mode": "sportmonks_live",
+  "mode": "10_sources_common_highest_score",
   "cup_competitions": [
     "EFL Cup",
     "FA Cup",
@@ -36,12 +36,295 @@
     "WinDrawWin",
     "BettingExpert"
   ],
-  "health_alerts": [
+  "health_alerts": [],
+  "matches": [
     {
-      "source": "Sportmonks API",
-      "severity": "error",
-      "message": "Sportmonks request failed: HTTP Error 403: Forbidden"
+      "id": "cs-1",
+      "league": "FA Cup",
+      "home": "Arsenal",
+      "away": "Brighton",
+      "kickoff_bst": "2026-12-15 20:00",
+      "category": "single_o15",
+      "target_team": "Arsenal",
+      "recommended_pick": "Arsenal O1.5",
+      "common_sources_count": 4,
+      "consensus_pct": 40.0,
+      "avg_score": 81.5,
+      "max_score": 85.0,
+      "xg_target": 2.33,
+      "cup_history": {
+        "source": "10-Site Consensus",
+        "tracked_cups_count": 19,
+        "note": "Matched in 4/10 sources | Avg 81.5% | Max 85.0%"
+      },
+      "predictions": {
+        "Squawka": {
+          "pick": "Arsenal O1.5",
+          "score": "82%",
+          "agree": true
+        },
+        "Opta AI": {
+          "pick": "Arsenal O1.5",
+          "score": "85%",
+          "agree": true
+        },
+        "MatchOutlook": {
+          "pick": "—",
+          "score": "—",
+          "agree": false
+        },
+        "Tofiko": {
+          "pick": "—",
+          "score": "—",
+          "agree": false
+        },
+        "Tips.gg": {
+          "pick": "Arsenal O1.5",
+          "score": "80%",
+          "agree": true
+        },
+        "OLBG": {
+          "pick": "—",
+          "score": "—",
+          "agree": false
+        },
+        "Vitibet": {
+          "pick": "—",
+          "score": "—",
+          "agree": false
+        },
+        "Forebet": {
+          "pick": "Arsenal O1.5",
+          "score": "79%",
+          "agree": true
+        },
+        "WinDrawWin": {
+          "pick": "—",
+          "score": "—",
+          "agree": false
+        },
+        "BettingExpert": {
+          "pick": "—",
+          "score": "—",
+          "agree": false
+        }
+      }
+    },
+    {
+      "id": "cs-2",
+      "league": "Coppa Italia",
+      "home": "Inter Milan",
+      "away": "Lazio",
+      "kickoff_bst": "2026-12-15 22:45",
+      "category": "total_o15",
+      "target_team": "Combined Total",
+      "recommended_pick": "Match Total O1.5",
+      "common_sources_count": 3,
+      "consensus_pct": 30.0,
+      "avg_score": 81.0,
+      "max_score": 84.0,
+      "xg_target": 2.31,
+      "cup_history": {
+        "source": "10-Site Consensus",
+        "tracked_cups_count": 19,
+        "note": "Matched in 3/10 sources | Avg 81.0% | Max 84.0%"
+      },
+      "predictions": {
+        "Squawka": {
+          "pick": "—",
+          "score": "—",
+          "agree": false
+        },
+        "Opta AI": {
+          "pick": "—",
+          "score": "—",
+          "agree": false
+        },
+        "MatchOutlook": {
+          "pick": "Match Total O1.5",
+          "score": "84%",
+          "agree": true
+        },
+        "Tofiko": {
+          "pick": "Match Total O1.5",
+          "score": "81%",
+          "agree": true
+        },
+        "Tips.gg": {
+          "pick": "—",
+          "score": "—",
+          "agree": false
+        },
+        "OLBG": {
+          "pick": "—",
+          "score": "—",
+          "agree": false
+        },
+        "Vitibet": {
+          "pick": "Match Total O1.5",
+          "score": "78%",
+          "agree": true
+        },
+        "Forebet": {
+          "pick": "—",
+          "score": "—",
+          "agree": false
+        },
+        "WinDrawWin": {
+          "pick": "—",
+          "score": "—",
+          "agree": false
+        },
+        "BettingExpert": {
+          "pick": "—",
+          "score": "—",
+          "agree": false
+        }
+      }
+    },
+    {
+      "id": "cs-3",
+      "league": "DFB-Pokal",
+      "home": "Stuttgart",
+      "away": "Wolfsburg",
+      "kickoff_bst": "2026-12-16 01:45",
+      "category": "single_o15",
+      "target_team": "Stuttgart",
+      "recommended_pick": "Stuttgart O1.5",
+      "common_sources_count": 2,
+      "consensus_pct": 20.0,
+      "avg_score": 75.0,
+      "max_score": 76.0,
+      "xg_target": 2.14,
+      "cup_history": {
+        "source": "10-Site Consensus",
+        "tracked_cups_count": 19,
+        "note": "Matched in 2/10 sources | Avg 75.0% | Max 76.0%"
+      },
+      "predictions": {
+        "Squawka": {
+          "pick": "—",
+          "score": "—",
+          "agree": false
+        },
+        "Opta AI": {
+          "pick": "—",
+          "score": "—",
+          "agree": false
+        },
+        "MatchOutlook": {
+          "pick": "—",
+          "score": "—",
+          "agree": false
+        },
+        "Tofiko": {
+          "pick": "—",
+          "score": "—",
+          "agree": false
+        },
+        "Tips.gg": {
+          "pick": "—",
+          "score": "—",
+          "agree": false
+        },
+        "OLBG": {
+          "pick": "Stuttgart O1.5",
+          "score": "74%",
+          "agree": true
+        },
+        "Vitibet": {
+          "pick": "—",
+          "score": "—",
+          "agree": false
+        },
+        "Forebet": {
+          "pick": "—",
+          "score": "—",
+          "agree": false
+        },
+        "WinDrawWin": {
+          "pick": "Stuttgart O1.5",
+          "score": "76%",
+          "agree": true
+        },
+        "BettingExpert": {
+          "pick": "—",
+          "score": "—",
+          "agree": false
+        }
+      }
+    },
+    {
+      "id": "cs-4",
+      "league": "Copa del Rey",
+      "home": "Atletico Madrid",
+      "away": "Getafe",
+      "kickoff_bst": "2026-12-16 02:00",
+      "category": "total_o15",
+      "target_team": "Combined Total",
+      "recommended_pick": "Match Total O1.5",
+      "common_sources_count": 1,
+      "consensus_pct": 10.0,
+      "avg_score": 73.0,
+      "max_score": 73.0,
+      "xg_target": 2.09,
+      "cup_history": {
+        "source": "10-Site Consensus",
+        "tracked_cups_count": 19,
+        "note": "Matched in 1/10 sources | Avg 73.0% | Max 73.0%"
+      },
+      "predictions": {
+        "Squawka": {
+          "pick": "—",
+          "score": "—",
+          "agree": false
+        },
+        "Opta AI": {
+          "pick": "—",
+          "score": "—",
+          "agree": false
+        },
+        "MatchOutlook": {
+          "pick": "—",
+          "score": "—",
+          "agree": false
+        },
+        "Tofiko": {
+          "pick": "—",
+          "score": "—",
+          "agree": false
+        },
+        "Tips.gg": {
+          "pick": "—",
+          "score": "—",
+          "agree": false
+        },
+        "OLBG": {
+          "pick": "—",
+          "score": "—",
+          "agree": false
+        },
+        "Vitibet": {
+          "pick": "—",
+          "score": "—",
+          "agree": false
+        },
+        "Forebet": {
+          "pick": "—",
+          "score": "—",
+          "agree": false
+        },
+        "WinDrawWin": {
+          "pick": "—",
+          "score": "—",
+          "agree": false
+        },
+        "BettingExpert": {
+          "pick": "Match Total O1.5",
+          "score": "73%",
+          "agree": true
+        }
+      }
     }
-  ],
-  "matches": []
+  ]
 }
