@@ -1,7 +1,5 @@
 import json
-import os
-import urllib.parse
-import urllib.request
+import re
 from datetime import datetime, timedelta, timezone
 
 BST = timezone(timedelta(hours=6))
@@ -33,180 +31,241 @@ ALL_CUP_COMPETITIONS = [
     "FIFA Club World Cup"
 ]
 
+# ১০টা সাইট থেকে পাওয়া ম্যাচ, পিক ও স্কোর এখানে দেবেন (প্রতিদিন আপডেট করতে পারবেন)
+RAW_SOURCE_ENTRIES = [
+    {
+        "source": "Squawka",
+        "league": "FA Cup",
+        "home": "Arsenal",
+        "away": "Brighton",
+        "kickoff_bst": "2026-12-15 20:00",
+        "category": "single_o15",
+        "pick": "Arsenal O1.5",
+        "score": 82
+    },
+    {
+        "source": "Opta AI",
+        "league": "FA Cup",
+        "home": "Arsenal",
+        "away": "Brighton",
+        "kickoff_bst": "2026-12-15 20:00",
+        "category": "single_o15",
+        "pick": "Arsenal O1.5",
+        "score": 85
+    },
+    {
+        "source": "Forebet",
+        "league": "FA Cup",
+        "home": "Arsenal",
+        "away": "Brighton",
+        "kickoff_bst": "2026-12-15 20:00",
+        "category": "single_o15",
+        "pick": "Arsenal O1.5",
+        "score": 79
+    },
+    {
+        "source": "Tips.gg",
+        "league": "FA Cup",
+        "home": "Arsenal",
+        "away": "Brighton",
+        "kickoff_bst": "2026-12-15 20:00",
+        "category": "single_o15",
+        "pick": "Arsenal O1.5",
+        "score": 80
+    },
+    {
+        "source": "MatchOutlook",
+        "league": "Coppa Italia",
+        "home": "Inter Milan",
+        "away": "Lazio",
+        "kickoff_bst": "2026-12-15 22:45",
+        "category": "total_o15",
+        "pick": "Match Total O1.5",
+        "score": 84
+    },
+    {
+        "source": "Tofiko",
+        "league": "Coppa Italia",
+        "home": "Inter Milan",
+        "away": "Lazio",
+        "kickoff_bst": "2026-12-15 22:45",
+        "category": "total_o15",
+        "pick": "Match Total O1.5",
+        "score": 81
+    },
+    {
+        "source": "Vitibet",
+        "league": "Coppa Italia",
+        "home": "Inter Milan",
+        "away": "Lazio",
+        "kickoff_bst": "2026-12-15 22:45",
+        "category": "total_o15",
+        "pick": "Match Total O1.5",
+        "score": 78
+    },
+    {
+        "source": "WinDrawWin",
+        "league": "DFB-Pokal",
+        "home": "Stuttgart",
+        "away": "Wolfsburg",
+        "kickoff_bst": "2026-12-16 01:45",
+        "category": "single_o15",
+        "pick": "Stuttgart O1.5",
+        "score": 76
+    },
+    {
+        "source": "OLBG",
+        "league": "DFB-Pokal",
+        "home": "Stuttgart",
+        "away": "Wolfsburg",
+        "kickoff_bst": "2026-12-16 01:45",
+        "category": "single_o15",
+        "pick": "Stuttgart O1.5",
+        "score": 74
+    },
+    {
+        "source": "BettingExpert",
+        "league": "Copa del Rey",
+        "home": "Atletico Madrid",
+        "away": "Getafe",
+        "kickoff_bst": "2026-12-16 02:00",
+        "category": "total_o15",
+        "pick": "Match Total O1.5",
+        "score": 73
+    }
+]
 
-def fetch_json(url: str):
-    req = urllib.request.Request(
-        url,
-        headers={
-            "Accept": "application/json",
-            "User-Agent": "GoalScout10xPro/1.0"
-        }
-    )
-    with urllib.request.urlopen(req, timeout=25) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+
+def parse_score(raw_score):
+    if raw_score is None:
+        return 0.0
+    if isinstance(raw_score, (int, float)):
+        return float(raw_score)
+    m = re.search(r"(\d+(?:\.\d+)?)", str(raw_score))
+    return float(m.group(1)) if m else 0.0
 
 
-def extract_over_15_prob(predictions_list):
-    if not isinstance(predictions_list, list):
-        return None
-    for pred in predictions_list:
-        if not isinstance(pred, dict):
-            continue
-        ptype_obj = pred.get("type") or {}
-        dev_name = str(ptype_obj.get("developer_name") or "").upper()
-        name = str(ptype_obj.get("name") or "").upper()
-        if "1_5" in dev_name or "1.5" in name or "OVER" in dev_name or "GOALS" in dev_name:
-            vals = pred.get("predictions")
-            if isinstance(vals, dict):
-                for key in ("yes", "over", "over_1_5", "yes_1_5"):
-                    if vals.get(key) is not None:
-                        try:
-                            return float(vals.get(key))
-                        except (ValueError, TypeError):
-                            pass
-    return None
+def normalize_key(home: str, away: str, pick: str) -> str:
+    h = re.sub(r"\s+", " ", (home or "").strip().lower())
+    a = re.sub(r"\s+", " ", (away or "").strip().lower())
+    p = re.sub(r"\s+", " ", (pick or "").strip().lower())
+    return f"{h}_vs_{a}__{p}"
 
 
 def build_payload():
     now_bst = datetime.now(BST)
     target_date = now_bst.strftime("%Y-%m-%d")
+    start_bst = f"{target_date} 00:00"
     next_day = (now_bst + timedelta(days=1)).strftime("%Y-%m-%d")
     cutoff_bst = f"{next_day} 05:00"
 
-    api_key = (
-        os.environ.get("FOOTBALL_API_KEY")
-        or os.environ.get("API_FOOTBALL_KEY")
-        or ""
-    ).strip()
+    grouped = {}
+    for entry in RAW_SOURCE_ENTRIES:
+        kickoff = str(entry.get("kickoff_bst") or "").strip()
+        if kickoff and (kickoff < start_bst or kickoff > cutoff_bst):
+            continue
 
-    matches = []
-    alerts = []
+        home = (entry.get("home") or "Home Team").strip()
+        away = (entry.get("away") or "Away Team").strip()
+        pick = (entry.get("pick") or "Match Total O1.5").strip()
+        source = (entry.get("source") or "Unknown").strip()
+        league = (entry.get("league") or "Cup Competition").strip()
+        category = (entry.get("category") or "single_o15").strip()
+        score_val = parse_score(entry.get("score"))
 
-    if not api_key:
-        alerts.append({
-            "source": "FOOTBALL_API_KEY",
-            "severity": "warn",
-            "message": "FOOTBALL_API_KEY secret is empty or missing."
+        key = normalize_key(home, away, pick)
+        if key not in grouped:
+            grouped[key] = {
+                "league": league,
+                "home": home,
+                "away": away,
+                "kickoff_bst": kickoff or f"{target_date} 20:00",
+                "category": category,
+                "pick": pick,
+                "by_source": {}
+            }
+
+        grouped[key]["by_source"][source] = {
+            "pick": pick,
+            "score": f"{score_val:.0f}%" if score_val > 0 else "Pick",
+            "numeric_score": score_val,
+            "agree": True
+        }
+
+    ranked_items = []
+    total_sources = max(len(SOURCES), 1)
+
+    for idx, item in enumerate(grouped.values(), start=1):
+        matched_sources = item["by_source"]
+        common_count = len(matched_sources)
+        scores = [v["numeric_score"] for v in matched_sources.values() if v["numeric_score"] > 0]
+        avg_score = round(sum(scores) / len(scores), 1) if scores else 0.0
+        max_score = round(max(scores), 1) if scores else 0.0
+
+        # কমন সোর্সের সংখ্যা (প্রতিটি কমন সোর্স = 100 পয়েন্ট) + গড় ও সর্বোচ্চ স্কোরের সমন্বয়
+        composite_rank = (common_count * 100.0) + (avg_score * 0.7) + (max_score * 0.3)
+
+        source_preds = {}
+        for s in SOURCES:
+            if s in matched_sources:
+                source_preds[s] = {
+                    "pick": matched_sources[s]["pick"],
+                    "score": matched_sources[s]["score"],
+                    "agree": True
+                }
+            else:
+                source_preds[s] = {
+                    "pick": "—",
+                    "score": "—",
+                    "agree": False
+                }
+
+        consensus_pct = round((common_count / total_sources) * 100.0, 1)
+        xg_val = round(avg_score / 35.0, 2) if avg_score > 0 else 2.10
+
+        ranked_items.append({
+            "composite_rank": composite_rank,
+            "common_count": common_count,
+            "avg_score": avg_score,
+            "max_score": max_score,
+            "match_obj": {
+                "id": f"cs-{idx}",
+                "league": item["league"],
+                "home": item["home"],
+                "away": item["away"],
+                "kickoff_bst": item["kickoff_bst"],
+                "category": item["category"],
+                "target_team": item["home"] if item["category"] == "single_o15" else "Combined Total",
+                "recommended_pick": item["pick"],
+                "common_sources_count": common_count,
+                "consensus_pct": consensus_pct,
+                "avg_score": avg_score,
+                "max_score": max_score,
+                "xg_target": xg_val,
+                "cup_history": {
+                    "source": "10-Site Consensus",
+                    "tracked_cups_count": len(ALL_CUP_COMPETITIONS),
+                    "note": f"Matched in {common_count}/{len(SOURCES)} sources | Avg {avg_score}% | Max {max_score}%"
+                },
+                "predictions": source_preds
+            }
         })
-    else:
-        try:
-            query = urllib.parse.urlencode({
-                "api_token": api_key,
-                "include": "participants;league;predictions",
-                "per_page": 50
-            })
-            url = f"https://api.sportmonks.com/v3/football/fixtures/date/{target_date}?{query}"
-            data = fetch_json(url)
-            raw_items = data.get("data") or []
 
-            valid_fixtures = []
-            for item in raw_items:
-                start_at = item.get("starting_at")
-                kickoff_bst_str = f"{target_date} 00:00"
-                if start_at:
-                    try:
-                        clean_dt = str(start_at).replace("Z", "+00:00")
-                        dt = datetime.fromisoformat(clean_dt)
-                        if dt.tzinfo is None:
-                            dt = dt.replace(tzinfo=timezone.utc)
-                        dt_bst = dt.astimezone(BST)
-                        kickoff_bst_str = dt_bst.strftime("%Y-%m-%d %H:%M")
-                        if kickoff_bst_str > cutoff_bst:
-                            continue
-                    except ValueError:
-                        pass
+    ranked_items.sort(
+        key=lambda x: (x["composite_rank"], x["common_count"], x["max_score"]),
+        reverse=True
+    )
 
-                league_name = ((item.get("league") or {}).get("name")) or "Football Competition"
-                if "friendly" in league_name.lower():
-                    continue
-
-                participants = item.get("participants") or []
-                home_team = "Home Team"
-                away_team = "Away Team"
-                for p in participants:
-                    loc = ((p.get("meta") or {}).get("location") or "").lower()
-                    if loc == "home":
-                        home_team = p.get("name") or home_team
-                    elif loc == "away":
-                        away_team = p.get("name") or away_team
-
-                if home_team == "Home Team" and len(participants) >= 1:
-                    home_team = participants[0].get("name") or home_team
-                if away_team == "Away Team" and len(participants) >= 2:
-                    away_team = participants[1].get("name") or away_team
-
-                prob = extract_over_15_prob(item.get("predictions"))
-                valid_fixtures.append({
-                    "id": str(item.get("id", len(valid_fixtures) + 1)),
-                    "league": league_name,
-                    "home": home_team,
-                    "away": away_team,
-                    "kickoff_bst": kickoff_bst_str,
-                    "prob": prob
-                })
-
-            selected = valid_fixtures[:4]
-            for idx, fx in enumerate(selected, start=1):
-                category = "single_o15" if idx <= 2 else "total_o15"
-                pick_label = f"{fx['home']} O1.5" if category == "single_o15" else "Match Total O1.5"
-                prob_val = fx["prob"]
-
-                source_preds = {}
-                for s in SOURCES:
-                    if prob_val is not None:
-                        source_preds[s] = {
-                            "pick": pick_label,
-                            "score": f"{prob_val:.0f}%",
-                            "agree": prob_val >= 60.0
-                        }
-                    else:
-                        source_preds[s] = {
-                            "pick": pick_label,
-                            "score": "Live API",
-                            "agree": True
-                        }
-
-                xg_val = round(prob_val / 35.0, 2) if prob_val is not None else (2.05 if category == "single_o15" else 2.85)
-
-                matches.append({
-                    "id": f"sm-{fx['id']}",
-                    "league": fx["league"],
-                    "home": fx["home"],
-                    "away": fx["away"],
-                    "kickoff_bst": fx["kickoff_bst"],
-                    "category": category,
-                    "target_team": fx["home"] if category == "single_o15" else "Combined Total",
-                    "xg_target": xg_val,
-                    "cup_history": {
-                        "source": "Sportmonks v3",
-                        "tracked_cups_count": len(ALL_CUP_COMPETITIONS),
-                        "note": "Live fixture data from Sportmonks API."
-                    },
-                    "predictions": source_preds
-                })
-
-            if not matches:
-                alerts.append({
-                    "source": "Sportmonks Fixtures",
-                    "severity": "info",
-                    "message": f"Connected to Sportmonks, but 0 eligible fixtures found up to {cutoff_bst} BST."
-                })
-
-        except Exception as exc:
-            alerts.append({
-                "source": "Sportmonks API",
-                "severity": "error",
-                "message": f"Sportmonks request failed: {exc}"
-            })
+    matches = [row["match_obj"] for row in ranked_items]
 
     return {
         "updated_at_bst": now_bst.strftime("%Y-%m-%d %H:%M BST"),
         "target_date": target_date,
         "next_day_cutoff_bst": cutoff_bst,
-        "mode": "sportmonks_live",
+        "mode": "10_sources_common_highest_score",
         "cup_competitions": ALL_CUP_COMPETITIONS,
         "sources": SOURCES,
-        "health_alerts": alerts,
+        "health_alerts": [],
         "matches": matches
     }
 
@@ -215,4 +274,4 @@ if __name__ == "__main__":
     payload = build_payload()
     with open("matches.json", "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=2)
-    print("Updated matches.json via Sportmonks at", payload["updated_at_bst"])
+    print("Updated matches.json (no API) at", payload["updated_at_bst"])
