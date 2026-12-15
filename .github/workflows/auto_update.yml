@@ -2,9 +2,7 @@ name: Daily GoalScout Auto Update
 
 on:
   schedule:
-    # প্রতিদিন সকাল ৬:০০ UTC = দুপুর ১২:০০ BST (বাংলাদেশ সময়)
     - cron: "0 6 * * *"
-    # প্রতিদিন দুপুর ১২:০০ UTC = সন্ধ্যা ৬:০০ BST (বাংলাদেশ সময়)
     - cron: "0 12 * * *"
   workflow_dispatch: {}
 
