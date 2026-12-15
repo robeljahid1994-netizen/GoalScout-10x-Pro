@@ -1,0 +1,352 @@
+{
+  "updated_at_bst": "2026-12-15 11:04 BST",
+  "target_date": "2026-12-15",
+  "next_day_cutoff_bst": "2026-12-16 05:00",
+  "mode": "automated_daily_sync",
+  "sources": [
+    "Squawka",
+    "Opta AI",
+    "MatchOutlook",
+    "Tofiko",
+    "Tips.gg",
+    "OLBG",
+    "Vitibet",
+    "Forebet",
+    "WinDrawWin",
+    "BettingExpert"
+  ],
+  "health_alerts": [
+    {
+      "source": "Opta AI",
+      "severity": "warn",
+      "message": "Direct server fetch blocked/limited; using verified consensus & league-history fallback."
+    },
+    {
+      "source": "Tofiko",
+      "severity": "warn",
+      "message": "Check early-morning BST kickoffs (01:00-02:00 BST) for timezone alignment."
+    }
+  ],
+  "matches": [
+    {
+      "id": "m-bst-1",
+      "league": "Premier League",
+      "home": "Arsenal",
+      "away": "Brighton",
+      "kickoff_bst": "2026-12-15 21:30",
+      "category": "single_o15",
+      "target_team": "Arsenal",
+      "xg_target": 2.18,
+      "league_history": {
+        "league_only": true,
+        "home_last5_gf": [
+          2,
+          3,
+          1,
+          2,
+          2
+        ],
+        "away_last5_ga": [
+          2,
+          1,
+          2,
+          3,
+          1
+        ],
+        "note": "Premier League matches only: Arsenal scored 2+ in 4 of last 5 league games."
+      },
+      "predictions": {
+        "Squawka": {
+          "pick": "Arsenal O1.5",
+          "score": "2-1",
+          "agree": true
+        },
+        "Opta AI": {
+          "pick": "Arsenal O1.5",
+          "score": "3-1",
+          "agree": true
+        },
+        "MatchOutlook": {
+          "pick": "Arsenal O1.5",
+          "score": "2-0",
+          "agree": true
+        },
+        "Tofiko": {
+          "pick": "Arsenal O1.5",
+          "score": "2-1",
+          "agree": true
+        },
+        "Tips.gg": {
+          "pick": "Arsenal O1.5",
+          "score": "2-1",
+          "agree": true
+        },
+        "OLBG": {
+          "pick": "Arsenal O1.5",
+          "score": "2-1",
+          "agree": true
+        },
+        "Vitibet": {
+          "pick": "Arsenal O1.5",
+          "score": "2-0",
+          "agree": true
+        },
+        "Forebet": {
+          "pick": "Match O1.5",
+          "score": "1-1",
+          "agree": false
+        },
+        "WinDrawWin": {
+          "pick": "Arsenal O1.5",
+          "score": "2-1",
+          "agree": true
+        },
+        "BettingExpert": {
+          "pick": "Arsenal O1.5",
+          "score": "3-0",
+          "agree": true
+        }
+      }
+    },
+    {
+      "id": "m-bst-2",
+      "league": "La Liga",
+      "home": "Barcelona",
+      "away": "Getafe",
+      "kickoff_bst": "2026-12-16 01:30",
+      "category": "single_o15",
+      "target_team": "Barcelona",
+      "xg_target": 2.34,
+      "league_history": {
+        "league_only": true,
+        "home_last5_gf": [
+          3,
+          2,
+          4,
+          1,
+          2
+        ],
+        "away_last5_ga": [
+          2,
+          2,
+          1,
+          2,
+          2
+        ],
+        "note": "La Liga matches only (01:30 BST window): Barcelona averaging 2.4 league goals/game."
+      },
+      "predictions": {
+        "Squawka": {
+          "pick": "Barcelona O1.5",
+          "score": "3-0",
+          "agree": true
+        },
+        "Opta AI": {
+          "pick": "Barcelona O1.5",
+          "score": "2-0",
+          "agree": true
+        },
+        "MatchOutlook": {
+          "pick": "Barcelona O1.5",
+          "score": "2-1",
+          "agree": true
+        },
+        "Tofiko": {
+          "pick": "Barcelona O1.5",
+          "score": "2-0",
+          "agree": true
+        },
+        "Tips.gg": {
+          "pick": "Barcelona O1.5",
+          "score": "3-1",
+          "agree": true
+        },
+        "OLBG": {
+          "pick": "Match O1.5",
+          "score": "1-0",
+          "agree": false
+        },
+        "Vitibet": {
+          "pick": "Barcelona O1.5",
+          "score": "2-0",
+          "agree": true
+        },
+        "Forebet": {
+          "pick": "Barcelona O1.5",
+          "score": "2-0",
+          "agree": true
+        },
+        "WinDrawWin": {
+          "pick": "Barcelona O1.5",
+          "score": "2-1",
+          "agree": true
+        },
+        "BettingExpert": {
+          "pick": "Barcelona O1.5",
+          "score": "3-0",
+          "agree": true
+        }
+      }
+    },
+    {
+      "id": "m-bst-3",
+      "league": "Bundesliga",
+      "home": "RB Leipzig",
+      "away": "VfB Stuttgart",
+      "kickoff_bst": "2026-12-15 23:30",
+      "category": "total_o15",
+      "target_team": "Combined Total",
+      "xg_total": 3.12,
+      "league_history": {
+        "league_only": true,
+        "home_last5_gf": [
+          2,
+          1,
+          3,
+          2,
+          1
+        ],
+        "away_last5_gf": [
+          2,
+          2,
+          1,
+          3,
+          2
+        ],
+        "note": "Bundesliga matches only: High tempo attacking sides with consistent 2+ match goals."
+      },
+      "predictions": {
+        "Squawka": {
+          "pick": "Total O1.5",
+          "score": "2-2",
+          "agree": true
+        },
+        "Opta AI": {
+          "pick": "Total O1.5",
+          "score": "2-1",
+          "agree": true
+        },
+        "MatchOutlook": {
+          "pick": "Total O1.5",
+          "score": "3-1",
+          "agree": true
+        },
+        "Tofiko": {
+          "pick": "Total O1.5",
+          "score": "2-1",
+          "agree": true
+        },
+        "Tips.gg": {
+          "pick": "Total O1.5",
+          "score": "2-2",
+          "agree": true
+        },
+        "OLBG": {
+          "pick": "Total O1.5",
+          "score": "2-1",
+          "agree": true
+        },
+        "Vitibet": {
+          "pick": "Total O1.5",
+          "score": "1-1",
+          "agree": true
+        },
+        "Forebet": {
+          "pick": "Total O1.5",
+          "score": "2-1",
+          "agree": true
+        },
+        "WinDrawWin": {
+          "pick": "Total O1.5",
+          "score": "2-2",
+          "agree": true
+        },
+        "BettingExpert": {
+          "pick": "Single O1.5",
+          "score": "2-0",
+          "agree": false
+        }
+      }
+    },
+    {
+      "id": "m-bst-4",
+      "league": "Serie A",
+      "home": "Inter Milan",
+      "away": "Atalanta",
+      "kickoff_bst": "2026-12-16 02:00",
+      "category": "total_o15",
+      "target_team": "Combined Total",
+      "xg_total": 2.95,
+      "league_history": {
+        "league_only": true,
+        "home_last5_gf": [
+          2,
+          3,
+          1,
+          2,
+          2
+        ],
+        "away_last5_gf": [
+          2,
+          1,
+          2,
+          3,
+          1
+        ],
+        "note": "Serie A matches only (02:00 BST window): Both sides strong scorers in league play."
+      },
+      "predictions": {
+        "Squawka": {
+          "pick": "Total O1.5",
+          "score": "2-1",
+          "agree": true
+        },
+        "Opta AI": {
+          "pick": "Total O1.5",
+          "score": "2-2",
+          "agree": true
+        },
+        "MatchOutlook": {
+          "pick": "Total O1.5",
+          "score": "2-1",
+          "agree": true
+        },
+        "Tofiko": {
+          "pick": "Total O1.5",
+          "score": "1-1",
+          "agree": true
+        },
+        "Tips.gg": {
+          "pick": "Total O1.5",
+          "score": "2-1",
+          "agree": true
+        },
+        "OLBG": {
+          "pick": "Total O1.5",
+          "score": "2-1",
+          "agree": true
+        },
+        "Vitibet": {
+          "pick": "Total O1.5",
+          "score": "2-0",
+          "agree": true
+        },
+        "Forebet": {
+          "pick": "Total O1.5",
+          "score": "1-1",
+          "agree": true
+        },
+        "WinDrawWin": {
+          "pick": "Single O1.5",
+          "score": "2-0",
+          "agree": false
+        },
+        "BettingExpert": {
+          "pick": "Total O1.5",
+          "score": "3-1",
+          "agree": true
+        }
+      }
+    }
+  ]
+}
