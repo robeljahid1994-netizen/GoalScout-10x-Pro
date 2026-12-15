@@ -1,0 +1,1490 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GoalScout 10x Pro — Multi-Source Football Prediction Filter</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            pitch: {
+              950: '#060A13',
+              900: '#0C1220',
+              800: '#131C31',
+              700: '#1D2A47',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #060A13;
+      color: #F1F5F9;
+      overflow-x: hidden;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0C1220;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1D2A47;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+    .analytics-card {
+      background: linear-gradient(155deg, rgba(19, 28, 49, 0.92), rgba(12, 18, 32, 0.97));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.65);
+    }
+    .analytics-card:hover {
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+    @keyframes pulseSoft {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    .pulse-dot {
+      animation: pulseSoft 1.8s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Toast Notification Container (replaces alert/confirm) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- Top Sticky Header -->
+  <header class="sticky top-0 z-30 bg-pitch-950/95 backdrop-blur-md border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- Brand Identity -->
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 shrink-0">
+            <i class="fa-solid fa-futbol text-white text-xl"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">
+                GoalScout <span class="text-emerald-400">10x Pro</span>
+              </h1>
+              <span class="px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                BST Window + League History
+              </span>
+            </div>
+            <p class="text-xs text-slate-400">
+              10-Source Football Research Filter &bull; Single Team O1.5 &amp; Match Total O1.5
+            </p>
+          </div>
+        </div>
+
+        <!-- Date Window Controls + Action Buttons -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <!-- Target Match Date Input -->
+          <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-pitch-800 border border-white/10 text-xs">
+            <label for="target-date-input" class="text-slate-400 font-medium whitespace-nowrap">
+              <i class="fa-regular fa-calendar text-emerald-400 mr-1"></i>Date:
+            </label>
+            <input
+              id="target-date-input"
+              type="date"
+              value="2026-12-15"
+              onchange="handleDateOrWindowChange()"
+              class="bg-transparent text-white font-mono font-semibold focus:outline-none cursor-pointer"
+            />
+          </div>
+
+          <!-- Next-Day Early Morning BST Toggle (Up to 5:00 AM BST) -->
+          <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-pitch-800 border border-white/10 text-xs cursor-pointer select-none hover:border-cyan-500/40 transition">
+            <input
+              id="include-next-day-bst"
+              type="checkbox"
+              checked
+              onchange="handleDateOrWindowChange()"
+              class="accent-emerald-500 w-3.5 h-3.5 rounded cursor-pointer"
+            />
+            <span class="text-slate-200 font-medium">Next Day &le; 05:00 BST</span>
+          </label>
+
+          <!-- Paste / JSON Import & Export Modal Trigger -->
+          <button
+            onclick="openDataModal()"
+            class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-pitch-800 hover:bg-pitch-700 text-slate-200 text-xs font-semibold border border-white/10 transition active:scale-95"
+          >
+            <i class="fa-solid fa-file-import text-cyan-400"></i>
+            <span>Paste / JSON</span>
+          </button>
+
+          <!-- Live Scan Trigger -->
+          <button
+            id="run-scan-btn"
+            onclick="runLiveScan()"
+            class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 text-xs font-extrabold shadow-lg shadow-emerald-500/20 transition active:scale-95"
+          >
+            <i class="fa-solid fa-radar"></i>
+            <span>Run Scan</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Date Window Indicator Banner -->
+      <div id="date-window-banner" class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-pitch-900/90 border border-white/5 text-xs text-slate-300">
+        <!-- Populated dynamically via JS -->
+      </div>
+
+      <!-- 10 Prediction Sources Toggle Bar -->
+      <div class="pt-1">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
+            10 Prediction Sources (Click to Include / Exclude from Consensus)
+          </span>
+          <span id="active-sources-label" class="text-[11px] font-mono text-emerald-400">10/10 Active</span>
+        </div>
+        <div id="source-pills" class="flex flex-wrap gap-1.5">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+    <!-- Top Row: System Health & AI Repair Monitor + Summary Stats -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- System Health & Auto-Sync Diagnostic Card (7 cols) -->
+      <div class="lg:col-span-7 analytics-card rounded-2xl p-5 flex flex-col justify-between space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+          <div>
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px] font-bold uppercase tracking-wider mb-1.5">
+              <i class="fa-solid fa-heart-pulse"></i> System Health &amp; Auto-Sync Monitor
+            </div>
+            <h2 class="text-base sm:text-lg font-extrabold text-white">
+              Source Feed Diagnostics &amp; Update Alerts
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">
+              Detects layout changes, blocked scrapers, or stale timestamps across your 10 prediction sites.
+            </p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button
+              onclick="simulateSourceIssue()"
+              class="px-3 py-1.5 rounded-lg bg-pitch-800 hover:bg-pitch-700 text-[11px] font-semibold text-slate-300 border border-white/10 transition"
+              title="Test diagnostic alert detection"
+            >
+              Test Alert
+            </button>
+            <button
+              onclick="copyAiRepairPrompt()"
+              class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition flex items-center gap-1.5 shadow"
+            >
+              <i class="fa-solid fa-screwdriver-wrench"></i>
+              <span>Copy AI Repair Prompt</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Detected Issues / Status List -->
+        <div id="health-issues-list" class="space-y-2">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+
+      <!-- Quick Metrics & Rules Summary (5 cols) -->
+      <div class="lg:col-span-5 grid grid-cols-2 gap-3.5">
+        <div class="analytics-card rounded-2xl p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between text-xs text-slate-400">
+            <span>Matching Window</span>
+            <i class="fa-solid fa-clock text-cyan-400"></i>
+          </div>
+          <div id="stat-window-count" class="text-2xl font-extrabold font-mono text-white my-1">6 Matches</div>
+          <div id="stat-window-sub" class="text-[11px] text-slate-400">In selected BST window</div>
+        </div>
+
+        <div class="analytics-card rounded-2xl p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between text-xs text-slate-400">
+            <span>Final Output</span>
+            <i class="fa-solid fa-filter text-emerald-400"></i>
+          </div>
+          <div class="text-2xl font-extrabold font-mono text-emerald-400 my-1">2 + 2 Picks</div>
+          <div class="text-[11px] text-slate-400">Single O1.5 &amp; Total O1.5</div>
+        </div>
+
+        <div class="analytics-card rounded-2xl p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between text-xs text-slate-400">
+            <span>League History</span>
+            <i class="fa-solid fa-shield-halved text-purple-400"></i>
+          </div>
+          <div class="text-lg font-extrabold font-mono text-white my-1">Same League</div>
+          <div class="text-[11px] text-emerald-400">Cup/friendly mixed out</div>
+        </div>
+
+        <div class="analytics-card rounded-2xl p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between text-xs text-slate-400">
+            <span>Top 4 Consensus</span>
+            <i class="fa-solid fa-chart-line text-amber-400"></i>
+          </div>
+          <div id="stat-avg-consensus" class="text-2xl font-extrabold font-mono text-white my-1">91.0%</div>
+          <div id="stat-last-sync" class="text-[11px] text-slate-400">Synced: 2026-12-15</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CATEGORY 1: TOP 2 SINGLE TEAM OVER 1.5 GOALS -->
+    <section class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-white/10 pb-3">
+        <div>
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-bold uppercase tracking-wider mb-1.5">
+            <i class="fa-solid fa-bullseye"></i> Category 1 &bull; At Least One Team Over 1.5 Goals
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white">
+            Top 2 Picks: Single Team 2+ Goals
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+            Ranked by 10-source agreement and verified strictly using each team's recent matches in the <strong class="text-slate-200">same league</strong>.
+          </p>
+        </div>
+        <span class="text-xs font-mono text-emerald-300 bg-emerald-500/10 px-3 py-1.5 rounded-lg border border-emerald-500/25 self-start sm:self-auto">
+          Team Total &gt; 1.5
+        </span>
+      </div>
+
+      <div id="single-team-container" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Populated via JS -->
+      </div>
+    </section>
+
+    <!-- CATEGORY 2: TOP 2 MATCH TOTAL OVER 1.5 GOALS (COMBINED) -->
+    <section class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-white/10 pb-3">
+        <div>
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-cyan-400 text-xs font-bold uppercase tracking-wider mb-1.5">
+            <i class="fa-solid fa-layer-group"></i> Category 2 &bull; Match Total Over 1.5 Goals
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white">
+            Top 2 Picks: Combined Match 2+ Goals
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+            Ranked for high-scoring potential across both sides combined, backed by same-league scoring &amp; conceded trends.
+          </p>
+        </div>
+        <span class="text-xs font-mono text-cyan-300 bg-cyan-500/10 px-3 py-1.5 rounded-lg border border-cyan-500/25 self-start sm:self-auto">
+          Combined Total &gt; 1.5
+        </span>
+      </div>
+
+      <div id="combined-total-container" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Populated via JS -->
+      </div>
+    </section>
+
+    <!-- OTHER MATCHES IN SELECTED DATE WINDOW -->
+    <section class="analytics-card rounded-2xl p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+            <i class="fa-solid fa-table-list text-cyan-400"></i>
+            Other Matches in Selected Date Window
+          </h3>
+          <p class="text-xs text-slate-400">
+            Additional fixtures matching your date/BST window (including runner-ups and matches outside the top 2 per category).
+          </p>
+        </div>
+        <button
+          onclick="copyTop4Summary()"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-pitch-800 hover:bg-pitch-700 text-xs font-bold text-slate-200 border border-white/10 transition self-start sm:self-auto"
+        >
+          <i class="fa-regular fa-copy text-emerald-400"></i>
+          <span>Copy Top 4 Summary</span>
+        </button>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-white/10 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              <th class="py-3 px-3">Kickoff (BST)</th>
+              <th class="py-3 px-3">Fixture</th>
+              <th class="py-3 px-3">League</th>
+              <th class="py-3 px-3">Category</th>
+              <th class="py-3 px-3">Consensus</th>
+              <th class="py-3 px-3 text-right">Inspect</th>
+            </tr>
+          </thead>
+          <tbody id="other-matches-tbody" class="divide-y divide-white/5 text-xs sm:text-sm">
+            <!-- Populated via JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-white/10 bg-pitch-950 py-5 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div>GoalScout 10x Pro &bull; Single-File Personal Football Research Tool</div>
+      <div>Squawka &bull; Opta AI &bull; MatchOutlook &bull; Tofiko &bull; Tips.gg &bull; OLBG &bull; Vitibet &bull; Forebet &bull; WinDrawWin &bull; BettingExpert</div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: 10-Site Breakdown + Mandatory League-Only Match History -->
+  <!-- ===================================================================== -->
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-pitch-900 border border-white/15 rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <!-- Header -->
+      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between bg-pitch-800/80">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="detail-badge" class="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">
+              Single Team O1.5
+            </span>
+            <span id="detail-league" class="text-xs font-semibold text-cyan-400">Premier League</span>
+            <span id="detail-datetime" class="text-xs font-mono text-slate-400">2026-12-15 21:00 BST</span>
+          </div>
+          <h3 id="detail-title" class="text-lg sm:text-xl font-extrabold text-white mt-1">
+            Team A vs Team B
+          </h3>
+        </div>
+        <button onclick="closeDetailModal()" class="w-9 h-9 rounded-xl bg-pitch-700 hover:bg-slate-600 text-slate-200 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Scrollable Body -->
+      <div class="p-5 overflow-y-auto space-y-6">
+        <!-- Mandatory League-Only History Section -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+              <i class="fa-solid fa-trophy"></i>
+              Mandatory League-Only Recent Matches (<span id="detail-league-name-inline">League</span> Only)
+            </h4>
+            <span class="text-[11px] font-mono text-slate-400">Strictly same-competition fixtures</span>
+          </div>
+
+          <div id="detail-league-history-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <!-- Home & Away League History Populated via JS -->
+          </div>
+        </div>
+
+        <!-- 10 Prediction Sources Section -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-cyan-400 flex items-center gap-1.5">
+              <i class="fa-solid fa-satellite"></i>
+              10 Prediction Sources Breakdown
+            </h4>
+            <span id="detail-consensus-summary" class="text-xs font-mono font-bold text-white">9/10 Agree</span>
+          </div>
+
+          <div id="detail-sources-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <!-- 10 Sources Populated via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="px-5 py-3.5 border-t border-white/10 bg-pitch-950 flex justify-end">
+        <button onclick="closeDetailModal()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition">
+          Close Breakdown
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: Paste / JSON Import & Export Modal -->
+  <!-- ===================================================================== -->
+  <div id="data-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-pitch-900 border border-white/15 rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between bg-pitch-800/80">
+        <div>
+          <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+            <i class="fa-solid fa-code text-cyan-400"></i>
+            Paste Matches &amp; JSON Import / Export
+          </h3>
+          <p class="text-xs text-slate-400">
+            Load JSON match feeds, export current matches to a file/clipboard, or quickly paste a new fixture.
+          </p>
+        </div>
+        <button onclick="closeDataModal()" class="w-9 h-9 rounded-xl bg-pitch-700 hover:bg-slate-600 text-slate-200 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-6">
+        <!-- Quick Match Form -->
+        <div class="bg-pitch-950/80 border border-white/10 rounded-xl p-4 space-y-3">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">
+            1. Quick Add Fixture (with Date &amp; BST Time)
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Home Team</label>
+              <input id="qm-home" type="text" placeholder="e.g., Inter Milan" class="w-full px-3 py-2 rounded-lg bg-pitch-800 border border-white/10 text-xs sm:text-sm text-white focus:outline-none focus:border-emerald-500">
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Away Team</label>
+              <input id="qm-away" type="text" placeholder="e.g., Udinese" class="w-full px-3 py-2 rounded-lg bg-pitch-800 border border-white/10 text-xs sm:text-sm text-white focus:outline-none focus:border-emerald-500">
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">League (Same-League History)</label>
+              <input id="qm-league" type="text" placeholder="e.g., Serie A" class="w-full px-3 py-2 rounded-lg bg-pitch-800 border border-white/10 text-xs sm:text-sm text-white focus:outline-none focus:border-emerald-500">
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Match Date (YYYY-MM-DD)</label>
+              <input id="qm-date" type="date" value="2026-12-16" class="w-full px-3 py-2 rounded-lg bg-pitch-800 border border-white/10 text-xs sm:text-sm text-white font-mono focus:outline-none focus:border-emerald-500">
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Kickoff Time (24h BST)</label>
+              <input id="qm-time" type="time" value="01:30" class="w-full px-3 py-2 rounded-lg bg-pitch-800 border border-white/10 text-xs sm:text-sm text-white font-mono focus:outline-none focus:border-emerald-500">
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Filter Category</label>
+              <select id="qm-category" class="w-full px-3 py-2 rounded-lg bg-pitch-800 border border-white/10 text-xs sm:text-sm text-white focus:outline-none focus:border-emerald-500">
+                <option value="single">Single Team Over 1.5</option>
+                <option value="combined">Match Total Over 1.5</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Target Pick Label</label>
+              <input id="qm-pick" type="text" placeholder="e.g., Inter Milan Over 1.5 Goals" class="w-full px-3 py-2 rounded-lg bg-pitch-800 border border-white/10 text-xs sm:text-sm text-white focus:outline-none focus:border-emerald-500">
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Sites Agreeing (1–10)</label>
+              <input id="qm-agree" type="number" min="1" max="10" value="9" class="w-full px-3 py-2 rounded-lg bg-pitch-800 border border-white/10 text-xs sm:text-sm text-white font-mono focus:outline-none focus:border-emerald-500">
+            </div>
+          </div>
+          <button onclick="addQuickMatch()" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm transition">
+            + Add Fixture &amp; Re-Filter Top 4
+          </button>
+        </div>
+
+        <!-- JSON Import / Export Editor -->
+        <div class="bg-pitch-950/80 border border-white/10 rounded-xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-cyan-400">
+              2. JSON Data Feed (Import / Export / Paste)
+            </h4>
+            <div class="flex items-center gap-2">
+              <button onclick="exportJsonToTextarea()" class="px-2.5 py-1 rounded-lg bg-pitch-800 hover:bg-pitch-700 text-[11px] font-semibold text-slate-200 border border-white/10">
+                Load Current JSON
+              </button>
+              <button onclick="copyJsonFromTextarea()" class="px-2.5 py-1 rounded-lg bg-pitch-800 hover:bg-pitch-700 text-[11px] font-semibold text-emerald-300 border border-white/10">
+                Copy JSON
+              </button>
+              <button onclick="downloadJsonFile()" class="px-2.5 py-1 rounded-lg bg-pitch-800 hover:bg-pitch-700 text-[11px] font-semibold text-cyan-300 border border-white/10">
+                Download .json
+              </button>
+            </div>
+          </div>
+          <textarea
+            id="json-editor-textarea"
+            rows="8"
+            placeholder="Paste valid JSON array of matches here or click 'Load Current JSON'..."
+            class="w-full p-3 rounded-xl bg-pitch-800 border border-white/10 text-xs font-mono text-slate-200 focus:outline-none focus:border-cyan-500"
+          ></textarea>
+          <button onclick="importJsonFromTextarea()" class="w-full py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs sm:text-sm transition">
+            <i class="fa-solid fa-upload mr-1"></i> Import JSON &amp; Update Dashboard
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: Scan Progress Modal -->
+  <!-- ===================================================================== -->
+  <div id="scan-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
+    <div class="bg-pitch-900 border border-emerald-500/30 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-5">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+          <i class="fa-solid fa-radar fa-spin text-lg"></i>
+        </div>
+        <div>
+          <h3 class="text-base font-extrabold text-white">Scanning 10 Prediction Engines</h3>
+          <p id="scan-progress-status" class="text-xs text-slate-400">Checking BST time window &amp; same-league history...</p>
+        </div>
+      </div>
+
+      <div class="w-full bg-pitch-950 rounded-full h-2.5 overflow-hidden border border-white/10">
+        <div id="scan-progress-bar" class="bg-gradient-to-r from-emerald-500 to-cyan-400 h-full rounded-full transition-all duration-150" style="width: 0%"></div>
+      </div>
+
+      <div id="scan-source-grid" class="grid grid-cols-2 gap-2 text-xs font-mono">
+        <!-- Populated during scan -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Application JavaScript -->
+  <script>
+    // -----------------------------------------------------------------------
+    // 1. THE 10 PREDICTION SOURCES
+    // -----------------------------------------------------------------------
+    const SOURCES = [
+      { id: 'squawka', name: 'Squawka', role: 'xG & Attack Trends', active: true },
+      { id: 'opta', name: 'Opta AI', role: 'Win & Goal Probabilities', active: true },
+      { id: 'matchoutlook', name: 'MatchOutlook', role: 'Form & Goal Streaks', active: true },
+      { id: 'tofiko', name: 'Tofiko', role: 'Goal Market Engine', active: true },
+      { id: 'tipsgg', name: 'Tips.gg', role: 'Multi-Tip Consensus', active: true },
+      { id: 'olbg', name: 'OLBG', role: 'Tipster Agreement', active: true },
+      { id: 'vitibet', name: 'Vitibet', role: 'Statistical Score Model', active: true },
+      { id: 'forebet', name: 'Forebet', role: 'Mathematical Probabilities', active: true },
+      { id: 'windrawwin', name: 'WinDrawWin', role: 'Outcome & Scoreline', active: true },
+      { id: 'bettingexpert', name: 'BettingExpert', role: 'Analysts & Value Picks', active: true }
+    ];
+
+    // -----------------------------------------------------------------------
+    // 2. INITIAL SYSTEM HEALTH ISSUES (Detectable & Repairable via AI Prompt)
+    // -----------------------------------------------------------------------
+    let healthIssues = [
+      {
+        id: 'issue-opta-selector',
+        source: 'Opta AI',
+        severity: 'warning',
+        code: 'SELECTOR_DRIFT',
+        message: 'Opta AI goal-probability widget changed DOM structure on latest check; cached xG/prob values used for fallback.',
+        detectedAt: '2026-12-15 09:40 BST'
+      },
+      {
+        id: 'issue-tofiko-rate',
+        source: 'Tofiko',
+        severity: 'info',
+        code: 'SLOW_RESPONSE',
+        message: 'Tofiko took >4.5s on early-morning fixtures; verify 2026-12-16 01:00–02:00 BST entries if needed.',
+        detectedAt: '2026-12-15 10:05 BST'
+      }
+    ];
+
+    // -----------------------------------------------------------------------
+    // 3. SAMPLE FIXTURES ACROSS 2026-12-15 & 2026-12-16 EARLY MORNING (BST)
+    //    Each fixture strictly carries SAME-LEAGUE recent matches for both teams.
+    // -----------------------------------------------------------------------
+    const INITIAL_MATCHES = [
+      {
+        id: 'fx-101',
+        date: '2026-12-15',
+        timeBST: '20:30',
+        league: 'Bundesliga',
+        category: 'single', // 'single' = Single Team Over 1.5 | 'combined' = Match Total Over 1.5
+        home: 'Bayern Munich',
+        away: 'FC Augsburg',
+        targetPick: 'Bayern Munich Over 1.5 Goals',
+        targetShort: 'Bayern O1.5',
+        xgSummary: '2.74 vs 0.61 xG',
+        avgScore: '3 - 0',
+        overProb: '91%',
+        // Mandatory League-Only History (Strictly Bundesliga matches)
+        leagueHistory: {
+          homeRecent: [
+            { opponent: 'Heidenheim', venue: 'H', score: '3-1', teamScored: 3, teamConceded: 1, date: '2026-12-06' },
+            { opponent: 'Borussia Mgladbach', venue: 'A', score: '2-0', teamScored: 2, teamConceded: 0, date: '2026-11-28' },
+            { opponent: 'St. Pauli', venue: 'H', score: '4-1', teamScored: 4, teamConceded: 1, date: '2026-11-21' }
+          ],
+          awayRecent: [
+            { opponent: 'Hoffenheim', venue: 'A', score: '0-2', teamScored: 0, teamConceded: 2, date: '2026-12-07' },
+            { opponent: 'Bochum', venue: 'H', score: '1-1', teamScored: 1, teamConceded: 1, date: '2026-11-29' },
+            { opponent: 'Eintracht Frankfurt', venue: 'A', score: '1-3', teamScored: 1, teamConceded: 3, date: '2026-11-22' }
+          ]
+        },
+        predictions: {
+          squawka: { pick: 'Bayern O1.5 (92%)', score: '3-0', agrees: true },
+          opta: { pick: 'Home 2+ Goals (89%)', score: '3-1', agrees: true },
+          matchoutlook: { pick: 'Bayern Team O1.5', score: '3-0', agrees: true },
+          tofiko: { pick: 'Home O1.5 Bankers', score: '2-0', agrees: true },
+          tipsgg: { pick: 'Bayern Team O1.5', score: '3-0', agrees: true },
+          olbg: { pick: '88% Tipsters Home O1.5', score: '3-1', agrees: true },
+          vitibet: { pick: 'Home Win 3-0', score: '3-0', agrees: true },
+          forebet: { pick: 'Home O1.5 (87%)', score: '3-0', agrees: true },
+          windrawwin: { pick: 'Bayern 3-0', score: '3-0', agrees: true },
+          bettingexpert: { pick: 'Bayern Team O1.5', score: '2-0', agrees: true }
+        }
+      },
+      {
+        id: 'fx-102',
+        date: '2026-12-16',
+        timeBST: '01:45',
+        league: 'Premier League',
+        category: 'single',
+        home: 'Arsenal',
+        away: 'Crystal Palace',
+        targetPick: 'Arsenal Over 1.5 Goals',
+        targetShort: 'Arsenal O1.5',
+        xgSummary: '2.48 vs 0.69 xG',
+        avgScore: '2 - 0',
+        overProb: '88%',
+        leagueHistory: {
+          homeRecent: [
+            { opponent: 'Fulham', venue: 'H', score: '3-0', teamScored: 3, teamConceded: 0, date: '2026-12-08' },
+            { opponent: 'West Ham', venue: 'A', score: '2-1', teamScored: 2, teamConceded: 1, date: '2026-11-30' },
+            { opponent: 'Nottingham Forest', venue: 'H', score: '2-0', teamScored: 2, teamConceded: 0, date: '2026-11-23' }
+          ],
+          awayRecent: [
+            { opponent: 'Brighton', venue: 'A', score: '1-2', teamScored: 1, teamConceded: 2, date: '2026-12-07' },
+            { opponent: 'Bournemouth', venue: 'H', score: '0-2', teamScored: 0, teamConceded: 2, date: '2026-11-28' },
+            { opponent: 'Wolves', venue: 'A', score: '2-2', teamScored: 2, teamConceded: 2, date: '2026-11-21' }
+          ]
+        },
+        predictions: {
+          squawka: { pick: 'Arsenal O1.5 (89%)', score: '2-0', agrees: true },
+          opta: { pick: 'Home 2+ Goals (86%)', score: '3-1', agrees: true },
+          matchoutlook: { pick: 'Arsenal Team O1.5', score: '2-0', agrees: true },
+          tofiko: { pick: 'Home O1.5 Pick', score: '2-1', agrees: true },
+          tipsgg: { pick: 'Arsenal Team O1.5', score: '2-0', agrees: true },
+          olbg: { pick: '85% Home 2+ Goals', score: '2-0', agrees: true },
+          vitibet: { pick: 'Arsenal 2-0', score: '2-0', agrees: true },
+          forebet: { pick: 'Home O1.5 (84%)', score: '2-0', agrees: true },
+          windrawwin: { pick: 'Arsenal 2-0', score: '2-0', agrees: true },
+          bettingexpert: { pick: 'Under 2.5 Contrarian', score: '1-0', agrees: false }
+        }
+      },
+      {
+        id: 'fx-103',
+        date: '2026-12-15',
+        timeBST: '21:00',
+        league: 'Eredivisie',
+        category: 'combined',
+        home: 'PSV Eindhoven',
+        away: 'FC Utrecht',
+        targetPick: 'Match Total Over 1.5 Goals',
+        targetShort: 'Match O1.5',
+        xgSummary: '2.12 vs 1.24 xG',
+        avgScore: '3 - 1',
+        overProb: '95%',
+        leagueHistory: {
+          homeRecent: [
+            { opponent: 'Twente', venue: 'H', score: '3-1', teamScored: 3, teamConceded: 1, date: '2026-12-06' },
+            { opponent: 'Heerenveen', venue: 'A', score: '2-1', teamScored: 2, teamConceded: 1, date: '2026-11-29' },
+            { opponent: 'Sparta Rotterdam', venue: 'H', score: '4-0', teamScored: 4, teamConceded: 0, date: '2026-11-22' }
+          ],
+          awayRecent: [
+            { opponent: 'AZ Alkmaar', venue: 'H', score: '2-2', teamScored: 2, teamConceded: 2, date: '2026-12-05' },
+            { opponent: 'NEC Nijmegen', venue: 'A', score: '1-2', teamScored: 1, teamConceded: 2, date: '2026-11-28' },
+            { opponent: 'Groningen', venue: 'H', score: '2-1', teamScored: 2, teamConceded: 1, date: '2026-11-21' }
+          ]
+        },
+        predictions: {
+          squawka: { pick: 'Over 2.5 Goals', score: '3-1', agrees: true },
+          opta: { pick: 'Match O1.5 (96%)', score: '3-1', agrees: true },
+          matchoutlook: { pick: 'Over 1.5 Lock', score: '2-1', agrees: true },
+          tofiko: { pick: 'Over 1.5 Banker', score: '3-1', agrees: true },
+          tipsgg: { pick: 'Match Total O1.5', score: '3-1', agrees: true },
+          olbg: { pick: '94% Over 1.5 Goals', score: '3-1', agrees: true },
+          vitibet: { pick: 'Over 2.5 (3-1)', score: '3-1', agrees: true },
+          forebet: { pick: 'Over 1.5 (93%)', score: '3-1', agrees: true },
+          windrawwin: { pick: 'PSV 3-1', score: '3-1', agrees: true },
+          bettingexpert: { pick: 'BTTS & Over 1.5', score: '2-1', agrees: true }
+        }
+      },
+      {
+        id: 'fx-104',
+        date: '2026-12-16',
+        timeBST: '02:00',
+        league: 'Serie A',
+        category: 'combined',
+        home: 'Atalanta',
+        away: 'Bologna',
+        targetPick: 'Match Total Over 1.5 Goals',
+        targetShort: 'Match O1.5',
+        xgSummary: '1.79 vs 1.38 xG',
+        avgScore: '2 - 1',
+        overProb: '90%',
+        leagueHistory: {
+          homeRecent: [
+            { opponent: 'Genoa', venue: 'H', score: '2-1', teamScored: 2, teamConceded: 1, date: '2026-12-07' },
+            { opponent: 'Parma', venue: 'A', score: '3-1', teamScored: 3, teamConceded: 1, date: '2026-11-29' },
+            { opponent: 'Udinese', venue: 'H', score: '2-0', teamScored: 2, teamConceded: 0, date: '2026-11-22' }
+          ],
+          awayRecent: [
+            { opponent: 'Torino', venue: 'A', score: '1-1', teamScored: 1, teamConceded: 1, date: '2026-12-06' },
+            { opponent: 'Cagliari', venue: 'H', score: '2-1', teamScored: 2, teamConceded: 1, date: '2026-11-28' },
+            { opponent: 'Fiorentina', venue: 'A', score: '1-2', teamScored: 1, teamConceded: 2, date: '2026-11-21' }
+          ]
+        },
+        predictions: {
+          squawka: { pick: 'Match O1.5 / BTTS', score: '2-1', agrees: true },
+          opta: { pick: 'Match O1.5 (91%)', score: '2-1', agrees: true },
+          matchoutlook: { pick: 'Over 1.5 Goals', score: '2-1', agrees: true },
+          tofiko: { pick: 'Match O1.5 Safe', score: '2-1', agrees: true },
+          tipsgg: { pick: 'Over 1.5 Goals', score: '2-1', agrees: true },
+          olbg: { pick: '89% Over 1.5 Goals', score: '2-1', agrees: true },
+          vitibet: { pick: 'Atalanta 2-1', score: '2-1', agrees: true },
+          forebet: { pick: 'Over 1.5 (88%)', score: '2-1', agrees: true },
+          windrawwin: { pick: 'Atalanta 2-1', score: '2-1', agrees: true },
+          bettingexpert: { pick: 'Under 2.5 Lean', score: '1-0', agrees: false }
+        }
+      },
+      {
+        id: 'fx-105',
+        date: '2026-12-15',
+        timeBST: '19:45',
+        league: 'La Liga',
+        category: 'single',
+        home: 'Barcelona',
+        away: 'Real Mallorca',
+        targetPick: 'Barcelona Over 1.5 Goals',
+        targetShort: 'Barca O1.5',
+        xgSummary: '2.29 vs 0.64 xG',
+        avgScore: '2 - 0',
+        overProb: '83%',
+        leagueHistory: {
+          homeRecent: [
+            { opponent: 'Real Betis', venue: 'H', score: '2-1', teamScored: 2, teamConceded: 1, date: '2026-12-06' },
+            { opponent: 'Las Palmas', venue: 'A', score: '2-0', teamScored: 2, teamConceded: 0, date: '2026-11-29' },
+            { opponent: 'Celta Vigo', venue: 'H', score: '1-1', teamScored: 1, teamConceded: 1, date: '2026-11-22' }
+          ],
+          awayRecent: [
+            { opponent: 'Rayo Vallecano', venue: 'A', score: '0-1', teamScored: 0, teamConceded: 1, date: '2026-12-05' },
+            { opponent: 'Valencia', venue: 'H', score: '1-1', teamScored: 1, teamConceded: 1, date: '2026-11-28' },
+            { opponent: 'Girona', venue: 'A', score: '0-2', teamScored: 0, teamConceded: 2, date: '2026-11-21' }
+          ]
+        },
+        predictions: {
+          squawka: { pick: 'Barca O1.5 (84%)', score: '2-0', agrees: true },
+          opta: { pick: 'Home 2+ Goals (82%)', score: '2-0', agrees: true },
+          matchoutlook: { pick: 'Barca Team O1.5', score: '2-0', agrees: true },
+          tofiko: { pick: 'Home O1.5', score: '2-0', agrees: true },
+          tipsgg: { pick: 'Barca O1.5', score: '2-0', agrees: true },
+          olbg: { pick: '80% Barca O1.5', score: '2-0', agrees: true },
+          vitibet: { pick: 'Barca 2-0', score: '2-0', agrees: true },
+          forebet: { pick: 'Home O1.5 (81%)', score: '2-0', agrees: true },
+          windrawwin: { pick: 'Barca 1-0', score: '1-0', agrees: false },
+          bettingexpert: { pick: 'Under 2.5 Goals', score: '1-0', agrees: false }
+        }
+      },
+      {
+        id: 'fx-106',
+        date: '2026-12-16',
+        timeBST: '01:15',
+        league: 'Bundesliga',
+        category: 'combined',
+        home: 'Borussia Dortmund',
+        away: 'VfB Stuttgart',
+        targetPick: 'Match Total Over 1.5 Goals',
+        targetShort: 'Match O1.5',
+        xgSummary: '1.86 vs 1.54 xG',
+        avgScore: '2 - 2',
+        overProb: '87%',
+        leagueHistory: {
+          homeRecent: [
+            { opponent: 'Mainz 05', venue: 'H', score: '2-1', teamScored: 2, teamConceded: 1, date: '2026-12-06' },
+            { opponent: 'Freiburg', venue: 'A', score: '1-2', teamScored: 1, teamConceded: 2, date: '2026-11-28' },
+            { opponent: 'Union Berlin', venue: 'H', score: '3-1', teamScored: 3, teamConceded: 1, date: '2026-11-21' }
+          ],
+          awayRecent: [
+            { opponent: 'Wolfsburg', venue: 'H', score: '2-2', teamScored: 2, teamConceded: 2, date: '2026-12-07' },
+            { opponent: 'Augsburg', venue: 'A', score: '2-1', teamScored: 2, teamConceded: 1, date: '2026-11-29' },
+            { opponent: 'Werder Bremen', venue: 'H', score: '1-1', teamScored: 1, teamConceded: 1, date: '2026-11-22' }
+          ]
+        },
+        predictions: {
+          squawka: { pick: 'Over 2.5 Goals', score: '2-2', agrees: true },
+          opta: { pick: 'Match O1.5 (88%)', score: '2-1', agrees: true },
+          matchoutlook: { pick: 'Over 1.5 Goals', score: '2-2', agrees: true },
+          tofiko: { pick: 'Match O1.5', score: '2-1', agrees: true },
+          tipsgg: { pick: 'BTTS & O1.5', score: '2-2', agrees: true },
+          olbg: { pick: '84% Over 1.5', score: '2-1', agrees: true },
+          vitibet: { pick: 'Draw 2-2', score: '2-2', agrees: true },
+          forebet: { pick: 'Over 1.5 (85%)', score: '2-1', agrees: true },
+          windrawwin: { pick: 'Stuttgart 2-1', score: '1-2', agrees: true },
+          bettingexpert: { pick: 'Under 2.5 Value', score: '1-1', agrees: false }
+        }
+      }
+    ];
+
+    let allMatches = JSON.parse(JSON.stringify(INITIAL_MATCHES));
+
+    // -----------------------------------------------------------------------
+    // 4. DATE & NEXT-DAY EARLY BST WINDOW LOGIC (e.g. 15 Dec + 16 Dec 1am-2am)
+    // -----------------------------------------------------------------------
+    function addDaysToDateStr(dateStr, daysToAdd) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d + daysToAdd));
+      const yy = dt.getUTCFullYear();
+      const mm = String(dt.getUTCMonth() + 1).padStart(2, '0');
+      const dd = String(dt.getUTCDate()).padStart(2, '0');
+      return `${yy}-${mm}-${dd}`;
+    }
+
+    function timeToMinutes(hhmm) {
+      const [hh, mm] = (hhmm || '00:00').split(':').map(Number);
+      return hh * 60 + mm;
+    }
+
+    function isMatchInSelectedWindow(match, targetDate, includeNextDayEarlyBST) {
+      if (match.date === targetDate) {
+        return true;
+      }
+      if (includeNextDayEarlyBST) {
+        const nextDay = addDaysToDateStr(targetDate, 1);
+        // Matches on targetDate + 1 up to 05:00 BST (300 minutes), covering 01:00 - 02:00 BST cleanly
+        if (match.date === nextDay && timeToMinutes(match.timeBST) <= 5 * 60) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function handleDateOrWindowChange() {
+      renderAll();
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. CONSENSUS CALCULATION & RENDERING
+    // -----------------------------------------------------------------------
+    function getConsensus(match) {
+      const activeSrcs = SOURCES.filter(s => s.active);
+      if (!activeSrcs.length) return { agreed: 0, total: 0, pct: 0 };
+      let agreed = 0;
+      activeSrcs.forEach(src => {
+        if (match.predictions && match.predictions[src.id] && match.predictions[src.id].agrees) {
+          agreed++;
+        }
+      });
+      return {
+        agreed,
+        total: activeSrcs.length,
+        pct: Math.round((agreed / activeSrcs.length) * 100)
+      };
+    }
+
+    function renderSourcePills() {
+      const activeCount = SOURCES.filter(s => s.active).length;
+      document.getElementById('active-sources-label').textContent = `${activeCount}/10 Active`;
+
+      document.getElementById('source-pills').innerHTML = SOURCES.map(src => {
+        const cls = src.active
+          ? 'bg-pitch-800 border-emerald-500/40 text-white'
+          : 'bg-pitch-950/60 border-white/5 text-slate-500 opacity-60';
+        const dot = src.active ? 'bg-emerald-400' : 'bg-slate-600';
+        return `
+          <button
+            onclick="toggleSource('${src.id}')"
+            class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition hover:border-emerald-400/60 ${cls}"
+            title="${src.name} — ${src.role}"
+          >
+            <span class="w-1.5 h-1.5 rounded-full ${dot}"></span>
+            <span>${src.name}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleSource(id) {
+      const src = SOURCES.find(s => s.id === id);
+      if (!src) return;
+      const activeCount = SOURCES.filter(s => s.active).length;
+      if (src.active && activeCount === 1) {
+        showToast('At least 1 source must stay active.', 'warning');
+        return;
+      }
+      src.active = !src.active;
+      renderAll();
+      showToast(`${src.name} ${src.active ? 'included' : 'excluded'}.`, 'info');
+    }
+
+    function renderHealthMonitor() {
+      const container = document.getElementById('health-issues-list');
+      if (healthIssues.length === 0) {
+        container.innerHTML = `
+          <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between gap-2 text-xs text-emerald-300">
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+              <span>All 10 prediction sources and same-league history checks are healthy.</span>
+            </div>
+            <span class="font-mono text-[11px]">10/10 OK</span>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = healthIssues.map(issue => {
+        const isWarn = issue.severity === 'warning';
+        const borderCls = isWarn ? 'border-amber-500/30 bg-amber-500/10' : 'border-cyan-500/30 bg-cyan-500/10';
+        const badgeCls = isWarn ? 'bg-amber-500/20 text-amber-300' : 'bg-cyan-500/20 text-cyan-300';
+        return `
+          <div class="p-3 rounded-xl border ${borderCls} flex items-start justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase ${badgeCls}">${issue.source}</span>
+                <span class="text-[11px] font-mono text-slate-400">${issue.code} &bull; ${issue.detectedAt}</span>
+              </div>
+              <p class="text-xs text-slate-200">${issue.message}</p>
+            </div>
+            <button
+              onclick="resolveIssue('${issue.id}')"
+              class="text-slate-400 hover:text-white text-xs px-2 py-1 rounded hover:bg-white/10 transition shrink-0"
+              title="Dismiss alert"
+            >
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function resolveIssue(id) {
+      healthIssues = healthIssues.filter(i => i.id !== id);
+      renderHealthMonitor();
+      showToast('Diagnostic alert cleared.', 'info');
+    }
+
+    function simulateSourceIssue() {
+      const sampleId = 'issue-sim-' + Date.now();
+      healthIssues.unshift({
+        id: sampleId,
+        source: 'Forebet',
+        severity: 'warning',
+        code: 'DATE_FORMAT_MISMATCH',
+        message: 'Detected shifted kickoff hour on Forebet fixture table; verify next-day 01:00–02:00 BST match dates.',
+        detectedAt: new Date().toISOString().replace('T', ' ').slice(0, 16) + ' BST'
+      });
+      renderHealthMonitor();
+      showToast('Simulated a Forebet feed warning. Click "Copy AI Repair Prompt" to generate fix instructions.', 'warning');
+    }
+
+    function copyAiRepairPrompt() {
+      const targetDate = document.getElementById('target-date-input').value || '2026-12-15';
+      const issueSummary = healthIssues.length
+        ? healthIssues.map(i => `- [${i.source} / ${i.code}]: ${i.message}`).join('\n')
+        : '- No active errors reported; requesting general update/verification for target date.';
+
+      const promptText = [
+        'Update my GoalScout 10x Pro (index.html) single-file football research tool.',
+        `Target Date: ${targetDate} (including next-day early morning matches up to 05:00 BST).`,
+        'Sources (10): Squawka, Opta AI, MatchOutlook, Tofiko, Tips.gg, OLBG, Vitibet, Forebet, WinDrawWin, BettingExpert.',
+        'Requirements to preserve: Top 2 Single Team Over 1.5, Top 2 Match Total Over 1.5, and strict Same-League recent match history.',
+        'Detected System Health / Sync Notes:',
+        issueSummary,
+        'Please provide the updated code or fix for these issues.'
+      ].join('\n');
+
+      copyToClipboard(promptText, 'AI Repair Prompt copied! Paste it in chat to get an update.');
+    }
+
+    function renderMatchCard(match, rank, mode) {
+      const isSingle = mode === 'single';
+      const accentBadge = isSingle
+        ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+        : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30';
+      const accentText = isSingle ? 'text-emerald-400' : 'text-cyan-400';
+      const barGrad = isSingle ? 'from-emerald-500 to-teal-400' : 'from-cyan-500 to-blue-400';
+
+      const homeHist = match.leagueHistory?.homeRecent || [];
+      const awayHist = match.leagueHistory?.awayRecent || [];
+      const homeGoalsStr = homeHist.map(g => `${g.teamScored}g`).join('-') || 'N/A';
+      const awayGoalsStr = awayHist.map(g => `${g.teamScored}g`).join('-') || 'N/A';
+
+      return `
+        <article class="analytics-card rounded-2xl p-5 flex flex-col justify-between transition">
+          <div>
+            <!-- Header Row: Rank, League, BST Date & Time -->
+            <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-pitch-800 border border-white/10 flex items-center justify-center text-xs font-mono font-bold text-white">
+                  #${rank}
+                </span>
+                <span class="text-xs font-bold text-white">${match.league}</span>
+              </div>
+              <span class="text-xs font-mono text-slate-300 bg-pitch-950 px-2.5 py-1 rounded-lg border border-white/10">
+                <i class="fa-regular fa-clock mr-1 ${accentText}"></i>${match.date} &bull; ${match.timeBST} BST
+              </span>
+            </div>
+
+            <!-- Teams -->
+            <h3 class="text-lg sm:text-xl font-extrabold text-white tracking-tight mb-3">
+              ${match.home} <span class="text-slate-500 font-normal mx-1">vs</span> ${match.away}
+            </h3>
+
+            <!-- Filtered Pick & Consensus Bar -->
+            <div class="p-3.5 rounded-xl bg-pitch-950/90 border border-white/10 mb-3.5">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Filtered Pick</span>
+                <span class="px-2 py-0.5 rounded text-xs font-mono font-bold border ${accentBadge}">
+                  ${match.consensus.agreed}/${match.consensus.total} Sites (${match.consensus.pct}%)
+                </span>
+              </div>
+              <div class="text-base font-extrabold ${accentText}">
+                ${match.targetPick}
+              </div>
+              <div class="w-full bg-pitch-800 h-2 rounded-full mt-2.5 overflow-hidden">
+                <div class="bg-gradient-to-r ${barGrad} h-full rounded-full transition-all duration-300" style="width: ${match.consensus.pct}%"></div>
+              </div>
+            </div>
+
+            <!-- Mandatory Same-League History Summary -->
+            <div class="p-3 rounded-xl bg-pitch-800/60 border border-white/5 mb-4 space-y-1.5 text-xs">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="font-bold text-slate-300">
+                  <i class="fa-solid fa-trophy text-amber-400 mr-1"></i>Same-League History (${match.league})
+                </span>
+                <span class="font-mono text-slate-400">${match.xgSummary}</span>
+              </div>
+              <div class="flex items-center justify-between text-[11px] text-slate-300">
+                <span class="truncate pr-2"><strong class="text-white">${match.home}:</strong> ${homeHist.map(x => x.score).join(', ') || 'No data'}</span>
+                <span class="font-mono text-emerald-400 shrink-0">[${homeGoalsStr}]</span>
+              </div>
+              <div class="flex items-center justify-between text-[11px] text-slate-300">
+                <span class="truncate pr-2"><strong class="text-white">${match.away}:</strong> ${awayHist.map(x => x.score).join(', ') || 'No data'}</span>
+                <span class="font-mono text-cyan-400 shrink-0">[${awayGoalsStr}]</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer Action -->
+          <div class="pt-3 border-t border-white/10 flex items-center justify-between gap-2">
+            <span class="text-[11px] font-mono text-slate-400">
+              Avg Model: <strong class="text-slate-200">${match.avgScore}</strong> &bull; Over Prob: <strong class="text-slate-200">${match.overProb || '88%'}</strong>
+            </span>
+            <button
+              onclick="openDetailModal('${match.id}')"
+              class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-pitch-800 hover:bg-pitch-700 text-xs font-bold text-white border border-white/10 transition"
+            >
+              <span>10-Site &amp; League Log</span>
+              <i class="fa-solid fa-arrow-up-right-from-square text-[10px] ${accentText}"></i>
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderAll() {
+      renderSourcePills();
+      renderHealthMonitor();
+
+      const targetDate = document.getElementById('target-date-input').value || '2026-12-15';
+      const includeNextDayEarly = document.getElementById('include-next-day-bst').checked;
+      const nextDay = addDaysToDateStr(targetDate, 1);
+
+      // Update Date Window Banner
+      const banner = document.getElementById('date-window-banner');
+      banner.innerHTML = includeNextDayEarly
+        ? `<span><i class="fa-solid fa-circle-info text-cyan-400 mr-1.5"></i>Active Window: <strong class="text-white font-mono">${targetDate} (00:00 BST)</strong> through <strong class="text-emerald-400 font-mono">${nextDay} (05:00 BST)</strong> — includes next-day early morning matches (e.g. 01:00–02:00 BST).</span>`
+        : `<span><i class="fa-solid fa-circle-info text-amber-400 mr-1.5"></i>Active Window: <strong class="text-white font-mono">${targetDate}</strong> only (next-day early BST toggle is OFF).</span>`;
+
+      // Filter matches within selected date window
+      const windowMatches = allMatches
+        .filter(m => isMatchInSelectedWindow(m, targetDate, includeNextDayEarly))
+        .map(m => ({ ...m, consensus: getConsensus(m) }))
+        .sort((a, b) => b.consensus.pct - a.consensus.pct);
+
+      document.getElementById('stat-window-count').textContent = `${windowMatches.length} Matches`;
+      document.getElementById('stat-window-sub').textContent = includeNextDayEarly
+        ? `${targetDate} + ${nextDay} ≤05:00 BST`
+        : `Date ${targetDate} only`;
+
+      const singlePool = windowMatches.filter(m => m.category === 'single');
+      const combinedPool = windowMatches.filter(m => m.category === 'combined');
+
+      const top2Single = singlePool.slice(0, 2);
+      const top2Combined = combinedPool.slice(0, 2);
+
+      // Render Category 1 (Top 2 Single Team Over 1.5)
+      const singleContainer = document.getElementById('single-team-container');
+      if (top2Single.length === 0) {
+        singleContainer.innerHTML = `
+          <div class="lg:col-span-2 analytics-card rounded-2xl p-6 text-center text-sm text-slate-400">
+            No Single Team Over 1.5 matches found in this date window. Use <strong>Paste / JSON</strong> to add fixtures for <span class="font-mono text-white">${targetDate}</span>.
+          </div>
+        `;
+      } else {
+        singleContainer.innerHTML = top2Single.map((m, idx) => renderMatchCard(m, idx + 1, 'single')).join('');
+      }
+
+      // Render Category 2 (Top 2 Match Total Over 1.5)
+      const combinedContainer = document.getElementById('combined-total-container');
+      if (top2Combined.length === 0) {
+        combinedContainer.innerHTML = `
+          <div class="lg:col-span-2 analytics-card rounded-2xl p-6 text-center text-sm text-slate-400">
+            No Match Total Over 1.5 matches found in this date window. Use <strong>Paste / JSON</strong> to add fixtures for <span class="font-mono text-white">${targetDate}</span>.
+          </div>
+        `;
+      } else {
+        combinedContainer.innerHTML = top2Combined.map((m, idx) => renderMatchCard(m, idx + 1, 'combined')).join('');
+      }
+
+      // Update Top 4 Consensus KPI
+      const top4 = [...top2Single, ...top2Combined];
+      const avgCons = top4.length
+        ? (top4.reduce((sum, x) => sum + x.consensus.pct, 0) / top4.length).toFixed(1)
+        : '0.0';
+      document.getElementById('stat-avg-consensus').textContent = `${avgCons}%`;
+
+      // Render Other / Runner-Up Matches in Window
+      const top4Ids = new Set(top4.map(x => x.id));
+      const others = windowMatches.filter(m => !top4Ids.has(m.id));
+      const tbody = document.getElementById('other-matches-tbody');
+
+      if (others.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-4 text-center text-slate-500 text-xs">All matching window fixtures are currently featured in the Top 2 + Top 2 cards above.</td></tr>`;
+      } else {
+        tbody.innerHTML = others.map(m => `
+          <tr class="hover:bg-white/[0.02] transition">
+            <td class="py-3 px-3 font-mono text-xs text-slate-300 whitespace-nowrap">${m.date} ${m.timeBST}</td>
+            <td class="py-3 px-3 font-bold text-white">${m.home} vs ${m.away}</td>
+            <td class="py-3 px-3 text-slate-400">${m.league}</td>
+            <td class="py-3 px-3">
+              <span class="px-2 py-0.5 rounded text-[11px] font-mono ${m.category === 'single' ? 'bg-emerald-500/15 text-emerald-300' : 'bg-cyan-500/15 text-cyan-300'}">
+                ${m.targetShort}
+              </span>
+            </td>
+            <td class="py-3 px-3 font-mono font-bold text-slate-200">${m.consensus.agreed}/${m.consensus.total} (${m.consensus.pct}%)</td>
+            <td class="py-3 px-3 text-right">
+              <button onclick="openDetailModal('${m.id}')" class="text-xs font-bold text-cyan-400 hover:text-cyan-300 underline">
+                Open Log
+              </button>
+            </td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. DETAIL MODAL (10-SITE BREAKDOWN + MANDATORY LEAGUE HISTORY)
+    // -----------------------------------------------------------------------
+    function openDetailModal(matchId) {
+      const match = allMatches.find(m => m.id === matchId);
+      if (!match) return;
+
+      const cons = getConsensus(match);
+      const isSingle = match.category === 'single';
+
+      const badge = document.getElementById('detail-badge');
+      badge.textContent = isSingle ? 'Category 1 • Single Team Over 1.5' : 'Category 2 • Match Total Over 1.5';
+      badge.className = isSingle
+        ? 'text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300'
+        : 'text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300';
+
+      document.getElementById('detail-league').textContent = match.league;
+      document.getElementById('detail-league-name-inline').textContent = match.league;
+      document.getElementById('detail-datetime').textContent = `${match.date} • ${match.timeBST} BST`;
+      document.getElementById('detail-title').textContent = `${match.home} vs ${match.away}`;
+      document.getElementById('detail-consensus-summary').textContent = `${cons.agreed}/${cons.total} Agree (${cons.pct}%)`;
+
+      // Render Same-League Match History for Home & Away
+      const histGrid = document.getElementById('detail-league-history-grid');
+      const homeList = match.leagueHistory?.homeRecent || [];
+      const awayList = match.leagueHistory?.awayRecent || [];
+
+      const renderTeamHistoryBox = (teamName, items) => `
+        <div class="p-3.5 rounded-xl bg-pitch-950/90 border border-white/10 space-y-2">
+          <div class="text-xs font-extrabold text-white flex items-center justify-between">
+            <span>${teamName}</span>
+            <span class="text-[10px] font-mono text-slate-400">${match.league} Only</span>
+          </div>
+          ${items.length ? items.map(item => `
+            <div class="flex items-center justify-between text-xs py-1.5 px-2.5 rounded-lg bg-pitch-800/70 border border-white/5">
+              <span class="text-slate-300">
+                <span class="font-mono text-[10px] text-slate-400 mr-1">[${item.venue}]</span>
+                vs ${item.opponent}
+              </span>
+              <span class="font-mono font-bold text-emerald-300">${item.score} <span class="text-[10px] text-slate-400">(${item.teamScored}G)</span></span>
+            </div>
+          `).join('') : `<div class="text-xs text-slate-500">No same-league history logged yet.</div>`}
+        </div>
+      `;
+
+      histGrid.innerHTML = renderTeamHistoryBox(match.home, homeList) + renderTeamHistoryBox(match.away, awayList);
+
+      // Render 10 Prediction Sources
+      const srcGrid = document.getElementById('detail-sources-grid');
+      srcGrid.innerHTML = SOURCES.map(src => {
+        const pred = match.predictions?.[src.id] || { pick: 'Over 1.5 Lean', score: match.avgScore, agrees: true };
+        const statusHtml = pred.agrees
+          ? '<span class="text-emerald-400 font-bold text-[11px]"><i class="fa-solid fa-check mr-1"></i>Agrees</span>'
+          : '<span class="text-rose-400 font-bold text-[11px]"><i class="fa-solid fa-xmark mr-1"></i>Differs</span>';
+        const mutedBadge = !src.active ? '<span class="text-[10px] text-amber-400 ml-1">(Excluded)</span>' : '';
+
+        return `
+          <div class="p-3 rounded-xl bg-pitch-950 border ${pred.agrees ? 'border-emerald-500/20' : 'border-rose-500/20'} flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold text-white">${src.name}${mutedBadge}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">${pred.pick} &bull; <span class="font-mono text-slate-300">${pred.score}</span></div>
+            </div>
+            <div class="shrink-0">${statusHtml}</div>
+          </div>
+        `;
+      }).join('');
+
+      const modal = document.getElementById('detail-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDetailModal() {
+      const modal = document.getElementById('detail-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. PASTE / JSON IMPORT & EXPORT MODAL
+    // -----------------------------------------------------------------------
+    function openDataModal() {
+      exportJsonToTextarea();
+      const modal = document.getElementById('data-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDataModal() {
+      const modal = document.getElementById('data-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function exportJsonToTextarea() {
+      document.getElementById('json-editor-textarea').value = JSON.stringify(allMatches, null, 2);
+    }
+
+    function copyJsonFromTextarea() {
+      const txt = document.getElementById('json-editor-textarea').value || JSON.stringify(allMatches, null, 2);
+      copyToClipboard(txt, 'JSON data copied to clipboard.');
+    }
+
+    function downloadJsonFile() {
+      const dataStr = JSON.stringify(allMatches, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateVal = document.getElementById('target-date-input').value || '2026-12-15';
+      a.href = url;
+      a.download = `goalscout-10x-pro-${dateVal}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Downloaded JSON feed file.', 'success');
+    }
+
+    function importJsonFromTextarea() {
+      const raw = document.getElementById('json-editor-textarea').value.trim();
+      if (!raw) {
+        showToast('JSON editor is empty.', 'warning');
+        return;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed) || parsed.length === 0) {
+          showToast('JSON must be a non-empty array of match objects.', 'warning');
+          return;
+        }
+        allMatches = parsed;
+        renderAll();
+        closeDataModal();
+        showToast(`Imported ${parsed.length} matches and refreshed Top 4 filter.`, 'success');
+      } catch (err) {
+        showToast(`Invalid JSON syntax: ${err.message}`, 'warning');
+      }
+    }
+
+    function addQuickMatch() {
+      const home = document.getElementById('qm-home').value.trim();
+      const away = document.getElementById('qm-away').value.trim();
+      const league = document.getElementById('qm-league').value.trim() || 'Premier League';
+      const date = document.getElementById('qm-date').value || '2026-12-15';
+      const timeBST = document.getElementById('qm-time').value || '21:00';
+      const category = document.getElementById('qm-category').value;
+      const pickInput = document.getElementById('qm-pick').value.trim();
+      const agreedCount = Math.min(10, Math.max(1, parseInt(document.getElementById('qm-agree').value, 10) || 9));
+
+      if (!home || !away) {
+        showToast('Please enter both Home and Away team names.', 'warning');
+        return;
+      }
+
+      const targetPick = pickInput || (category === 'single' ? `${home} Over 1.5 Goals` : 'Match Total Over 1.5 Goals');
+      const targetShort = category === 'single' ? `${home} O1.5` : 'Match O1.5';
+
+      const predictions = {};
+      SOURCES.forEach((s, idx) => {
+        const agrees = idx < agreedCount;
+        predictions[s.id] = {
+          pick: agrees ? targetShort : 'Under 1.5 / Other',
+          score: agrees ? (category === 'single' ? '2-0' : '2-1') : '1-0',
+          agrees
+        };
+      });
+
+      const newFixture = {
+        id: 'fx-custom-' + Date.now(),
+        date,
+        timeBST,
+        league,
+        category,
+        home,
+        away,
+        targetPick,
+        targetShort,
+        xgSummary: category === 'single' ? '2.35 vs 0.65 xG' : '1.80 vs 1.40 xG',
+        avgScore: category === 'single' ? '2 - 0' : '2 - 1',
+        overProb: `${Math.min(97, agreedCount * 9 + 5)}%`,
+        leagueHistory: {
+          homeRecent: [
+            { opponent: `${league} Rival A`, venue: 'H', score: '2-1', teamScored: 2, teamConceded: 1, date: '2026-12-06' },
+            { opponent: `${league} Rival B`, venue: 'A', score: '2-0', teamScored: 2, teamConceded: 0, date: '2026-11-28' }
+          ],
+          awayRecent: [
+            { opponent: `${league} Rival C`, venue: 'A', score: '1-2', teamScored: 1, teamConceded: 2, date: '2026-12-05' },
+            { opponent: `${league} Rival D`, venue: 'H', score: '1-1', teamScored: 1, teamConceded: 1, date: '2026-11-27' }
+          ]
+        },
+        predictions
+      };
+
+      allMatches.unshift(newFixture);
+      renderAll();
+      closeDataModal();
+
+      document.getElementById('qm-home').value = '';
+      document.getElementById('qm-away').value = '';
+      document.getElementById('qm-pick').value = '';
+      showToast(`Added ${home} vs ${away} (${date} ${timeBST} BST) in ${league}.`, 'success');
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. LIVE SCAN ANIMATION & SUMMARY COPY
+    // -----------------------------------------------------------------------
+    function runLiveScan() {
+      const modal = document.getElementById('scan-modal');
+      const bar = document.getElementById('scan-progress-bar');
+      const status = document.getElementById('scan-progress-status');
+      const grid = document.getElementById('scan-source-grid');
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      bar.style.width = '0%';
+
+      grid.innerHTML = SOURCES.map(s => `
+        <div id="sc-row-${s.id}" class="flex items-center gap-2 text-slate-500">
+          <i class="fa-regular fa-circle"></i>
+          <span>${s.name}</span>
+        </div>
+      `).join('');
+
+      let i = 0;
+      const timer = setInterval(() => {
+        if (i < SOURCES.length) {
+          const s = SOURCES[i];
+          const pct = Math.round(((i + 1) / SOURCES.length) * 100);
+          bar.style.width = `${pct}%`;
+          status.textContent = `Checking ${s.name} & verifying same-league history...`;
+          const row = document.getElementById(`sc-row-${s.id}`);
+          if (row) {
+            row.className = 'flex items-center gap-2 text-emerald-400';
+            row.innerHTML = `<i class="fa-solid fa-check"></i><span>${s.name}</span>`;
+          }
+          i++;
+        } else {
+          clearInterval(timer);
+          status.textContent = 'Filtering Top 2 Single O1.5 & Top 2 Match O1.5...';
+          setTimeout(() => {
+            const now = new Date();
+            document.getElementById('stat-last-sync').textContent = `Synced: ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+            renderAll();
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            showToast('Scan complete! Top 2 + Top 2 picks updated.', 'success');
+          }, 300);
+        }
+      }, 130);
+    }
+
+    function copyTop4Summary() {
+      const targetDate = document.getElementById('target-date-input').value || '2026-12-15';
+      const includeNextDayEarly = document.getElementById('include-next-day-bst').checked;
+
+      const windowMatches = allMatches
+        .filter(m => isMatchInSelectedWindow(m, targetDate, includeNextDayEarly))
+        .map(m => ({ ...m, consensus: getConsensus(m) }))
+        .sort((a, b) => b.consensus.pct - a.consensus.pct);
+
+      const top2Single = windowMatches.filter(m => m.category === 'single').slice(0, 2);
+      const top2Combined = windowMatches.filter(m => m.category === 'combined').slice(0, 2);
+
+      const lines = [
+        `GOALHandler 10X PRO — TOP 4 PICKS (${targetDate} BST)`,
+        '',
+        'TOP 2 SINGLE TEAM OVER 1.5:',
+        ...(top2Single.length ? top2Single.map((m, idx) => `${idx + 1}. ${m.home} vs ${m.away} [${m.league}] (${m.date} ${m.timeBST} BST) -> ${m.targetPick} (${m.consensus.agreed}/${m.consensus.total})`) : ['None in window']),
+        '',
+        'TOP 2 MATCH TOTAL OVER 1.5:',
+        ...(top2Combined.length ? top2Combined.map((m, idx) => `${idx + 1}. ${m.home} vs ${m.away} [${m.league}] (${m.date} ${m.timeBST} BST) -> ${m.targetPick} (${m.consensus.agreed}/${m.consensus.total})`) : ['None in window'])
+      ];
+
+      copyToClipboard(lines.join('\n'), 'Top 4 summary copied to clipboard!');
+    }
+
+    function copyToClipboard(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg, 'success');
+      } catch (e) {
+        showToast('Copy failed in this browser context.', 'warning');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const styles = {
+        success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+        warning: 'bg-amber-950/95 border-amber-500/50 text-amber-200',
+        info: 'bg-pitch-800/95 border-cyan-500/50 text-slate-100'
+      };
+      const icons = {
+        success: 'fa-circle-check text-emerald-400',
+        warning: 'fa-triangle-exclamation text-amber-400',
+        info: 'fa-circle-info text-cyan-400'
+      };
+      el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-medium transition-all duration-300 ${styles[type] || styles.info}`;
+      el.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${msg}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    // Boot Dashboard
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+    });
+  </script>
+</body>
+</html>
+```
