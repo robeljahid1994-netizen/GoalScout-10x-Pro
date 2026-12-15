@@ -1,11 +1,10 @@
-```html
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GoalScout 10x Pro — Multi-Source Football Prediction Filter</title>
-  <!-- Tailwind CSS via CDN -->
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -24,10 +23,10 @@
           },
           colors: {
             pitch: {
-              950: '#060A13',
-              900: '#0C1220',
-              800: '#131C31',
-              700: '#1D2A47',
+              950: '#070b14',
+              900: '#0f172a',
+              800: '#162036',
+              700: '#1e293b',
             }
           }
         }
@@ -36,27 +35,27 @@
   </script>
   <style>
     body {
-      background-color: #060A13;
-      color: #F1F5F9;
+      background-color: #070b14;
+      color: #f1f5f9;
       overflow-x: hidden;
     }
-    /* Custom subtle scrollbar */
+    /* Custom Scrollbar */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
     }
     ::-webkit-scrollbar-track {
-      background: #0C1220;
+      background: #0f172a;
     }
     ::-webkit-scrollbar-thumb {
-      background: #1D2A47;
+      background: #1e293b;
       border-radius: 9999px;
     }
     ::-webkit-scrollbar-thumb:hover {
       background: #334155;
     }
     .analytics-card {
-      background: linear-gradient(155deg, rgba(19, 28, 49, 0.92), rgba(12, 18, 32, 0.97));
+      background: linear-gradient(155deg, rgba(15, 23, 42, 0.95), rgba(11, 18, 34, 0.98));
       border: 1px solid rgba(255, 255, 255, 0.08);
       box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.65);
     }
@@ -74,16 +73,16 @@
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
 
-  <!-- Toast Notification Container (replaces alert/confirm) -->
+  <!-- Toast Notification Container (No alert() or confirm() used) -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
 
-  <!-- Top Sticky Header -->
-  <header class="sticky top-0 z-30 bg-pitch-950/95 backdrop-blur-md border-b border-white/10">
+  <!-- Top Header & 10-Source Bar (NON-STICKY: scrolls up naturally on mobile) -->
+  <header class="relative bg-pitch-950 border-b border-white/10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-4">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <!-- Brand Identity -->
         <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 shrink-0">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-sky-500 flex items-center justify-center shadow-lg shadow-emerald-500/20 shrink-0">
             <i class="fa-solid fa-futbol text-white text-xl"></i>
           </div>
           <div>
@@ -91,7 +90,7 @@
               <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">
                 GoalScout <span class="text-emerald-400">10x Pro</span>
               </h1>
-              <span class="px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+              <span class="px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider rounded-full bg-sky-400/15 text-sky-300 border border-sky-400/30">
                 BST Window + League History
               </span>
             </div>
@@ -104,7 +103,7 @@
         <!-- Date Window Controls + Action Buttons -->
         <div class="flex flex-wrap items-center gap-2.5">
           <!-- Target Match Date Input -->
-          <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-pitch-800 border border-white/10 text-xs">
+          <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-pitch-900 border border-white/10 text-xs">
             <label for="target-date-input" class="text-slate-400 font-medium whitespace-nowrap">
               <i class="fa-regular fa-calendar text-emerald-400 mr-1"></i>Date:
             </label>
@@ -117,8 +116,8 @@
             />
           </div>
 
-          <!-- Next-Day Early Morning BST Toggle (Up to 5:00 AM BST) -->
-          <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-pitch-800 border border-white/10 text-xs cursor-pointer select-none hover:border-cyan-500/40 transition">
+          <!-- Include Next-Day Early Matches (Up to 05:00 AM BST) Toggle -->
+          <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-pitch-900 border border-white/10 text-xs cursor-pointer select-none hover:border-sky-400/40 transition">
             <input
               id="include-next-day-bst"
               type="checkbox"
@@ -126,15 +125,15 @@
               onchange="handleDateOrWindowChange()"
               class="accent-emerald-500 w-3.5 h-3.5 rounded cursor-pointer"
             />
-            <span class="text-slate-200 font-medium">Next Day &le; 05:00 BST</span>
+            <span class="text-slate-200 font-medium">Include Next-Day Early Matches (&le; 05:00 AM BST)</span>
           </label>
 
-          <!-- Paste / JSON Import & Export Modal Trigger -->
+          <!-- Paste / Import / Export JSON Modal Trigger -->
           <button
             onclick="openDataModal()"
-            class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-pitch-800 hover:bg-pitch-700 text-slate-200 text-xs font-semibold border border-white/10 transition active:scale-95"
+            class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-pitch-900 hover:bg-pitch-800 text-slate-200 text-xs font-semibold border border-white/10 transition active:scale-95"
           >
-            <i class="fa-solid fa-file-import text-cyan-400"></i>
+            <i class="fa-solid fa-file-import text-sky-400"></i>
             <span>Paste / JSON</span>
           </button>
 
@@ -142,7 +141,7 @@
           <button
             id="run-scan-btn"
             onclick="runLiveScan()"
-            class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 text-xs font-extrabold shadow-lg shadow-emerald-500/20 transition active:scale-95"
+            class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 text-xs font-extrabold shadow-lg shadow-emerald-500/20 transition active:scale-95"
           >
             <i class="fa-solid fa-radar"></i>
             <span>Run Scan</span>
@@ -151,20 +150,20 @@
       </div>
 
       <!-- Active Date Window Indicator Banner -->
-      <div id="date-window-banner" class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-pitch-900/90 border border-white/5 text-xs text-slate-300">
+      <div id="date-window-banner" class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-pitch-900 border border-white/5 text-xs text-slate-300">
         <!-- Populated dynamically via JS -->
       </div>
 
-      <!-- 10 Prediction Sources Toggle Bar -->
+      <!-- 10 Prediction Sources Toggle Bar (Scrolls with page) -->
       <div class="pt-1">
         <div class="flex items-center justify-between mb-2">
           <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
             <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
-            10 Prediction Sources (Click to Include / Exclude from Consensus)
+            10 Prediction Sources (Tap to Toggle Weight)
           </span>
           <span id="active-sources-label" class="text-[11px] font-mono text-emerald-400">10/10 Active</span>
         </div>
-        <div id="source-pills" class="flex flex-wrap gap-1.5">
+        <div id="source-pills" class="flex flex-wrap gap-1.5 sm:gap-2">
           <!-- Populated dynamically via JS -->
         </div>
       </div>
@@ -174,9 +173,9 @@
   <!-- Main Workspace -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
 
-    <!-- Top Row: System Health & AI Repair Monitor + Summary Stats -->
+    <!-- Top Row: System Health & Auto-Sync Monitor + Summary KPIs -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-      <!-- System Health & Auto-Sync Diagnostic Card (7 cols) -->
+      <!-- System Health & Auto-Sync Monitor (7 cols) -->
       <div class="lg:col-span-7 analytics-card rounded-2xl p-5 flex flex-col justify-between space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
           <div>
@@ -187,20 +186,20 @@
               Source Feed Diagnostics &amp; Update Alerts
             </h2>
             <p class="text-xs text-slate-400 mt-0.5">
-              Detects layout changes, blocked scrapers, or stale timestamps across your 10 prediction sites.
+              Detects DOM selector drift, blocked feeds, or stale timestamps across your 10 sites.
             </p>
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <button
               onclick="simulateSourceIssue()"
-              class="px-3 py-1.5 rounded-lg bg-pitch-800 hover:bg-pitch-700 text-[11px] font-semibold text-slate-300 border border-white/10 transition"
-              title="Test diagnostic alert detection"
+              class="px-3 py-2 rounded-xl bg-pitch-800 hover:bg-pitch-700 text-[11px] font-semibold text-slate-300 border border-white/10 transition"
+              title="Simulate a diagnostic warning"
             >
               Test Alert
             </button>
             <button
               onclick="copyAiRepairPrompt()"
-              class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition flex items-center gap-1.5 shadow"
+              class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition flex items-center gap-1.5 shadow"
             >
               <i class="fa-solid fa-screwdriver-wrench"></i>
               <span>Copy AI Repair Prompt</span>
@@ -219,7 +218,7 @@
         <div class="analytics-card rounded-2xl p-4 flex flex-col justify-between">
           <div class="flex items-center justify-between text-xs text-slate-400">
             <span>Matching Window</span>
-            <i class="fa-solid fa-clock text-cyan-400"></i>
+            <i class="fa-solid fa-clock text-sky-400"></i>
           </div>
           <div id="stat-window-count" class="text-2xl font-extrabold font-mono text-white my-1">6 Matches</div>
           <div id="stat-window-sub" class="text-[11px] text-slate-400">In selected BST window</div>
@@ -237,7 +236,7 @@
         <div class="analytics-card rounded-2xl p-4 flex flex-col justify-between">
           <div class="flex items-center justify-between text-xs text-slate-400">
             <span>League History</span>
-            <i class="fa-solid fa-shield-halved text-purple-400"></i>
+            <i class="fa-solid fa-shield-halved text-sky-400"></i>
           </div>
           <div class="text-lg font-extrabold font-mono text-white my-1">Same League</div>
           <div class="text-[11px] text-emerald-400">Cup/friendly mixed out</div>
@@ -248,7 +247,7 @@
             <span>Top 4 Consensus</span>
             <i class="fa-solid fa-chart-line text-amber-400"></i>
           </div>
-          <div id="stat-avg-consensus" class="text-2xl font-extrabold font-mono text-white my-1">91.0%</div>
+          <div id="stat-avg-consensus" class="text-2xl font-extrabold font-mono text-white my-1">92.5%</div>
           <div id="stat-last-sync" class="text-[11px] text-slate-400">Synced: 2026-12-15</div>
         </div>
       </div>
@@ -265,7 +264,7 @@
             Top 2 Picks: Single Team 2+ Goals
           </h2>
           <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
-            Ranked by 10-source agreement and verified strictly using each team's recent matches in the <strong class="text-slate-200">same league</strong>.
+            Ranked by 10-source consensus and verified strictly using each team's recent matches in the <strong class="text-slate-200">same league</strong>.
           </p>
         </div>
         <span class="text-xs font-mono text-emerald-300 bg-emerald-500/10 px-3 py-1.5 rounded-lg border border-emerald-500/25 self-start sm:self-auto">
@@ -282,17 +281,17 @@
     <section class="space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-white/10 pb-3">
         <div>
-          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-cyan-400 text-xs font-bold uppercase tracking-wider mb-1.5">
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-sky-400/15 border border-sky-400/30 text-sky-400 text-xs font-bold uppercase tracking-wider mb-1.5">
             <i class="fa-solid fa-layer-group"></i> Category 2 &bull; Match Total Over 1.5 Goals
           </div>
           <h2 class="text-xl sm:text-2xl font-extrabold text-white">
             Top 2 Picks: Combined Match 2+ Goals
           </h2>
           <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
-            Ranked for high-scoring potential across both sides combined, backed by same-league scoring &amp; conceded trends.
+            Ranked for high-scoring potential across both teams combined, backed by same-league scoring &amp; conceded trends.
           </p>
         </div>
-        <span class="text-xs font-mono text-cyan-300 bg-cyan-500/10 px-3 py-1.5 rounded-lg border border-cyan-500/25 self-start sm:self-auto">
+        <span class="text-xs font-mono text-sky-300 bg-sky-400/10 px-3 py-1.5 rounded-lg border border-sky-400/25 self-start sm:self-auto">
           Combined Total &gt; 1.5
         </span>
       </div>
@@ -307,16 +306,16 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h3 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
-            <i class="fa-solid fa-table-list text-cyan-400"></i>
+            <i class="fa-solid fa-table-list text-sky-400"></i>
             Other Matches in Selected Date Window
           </h3>
           <p class="text-xs text-slate-400">
-            Additional fixtures matching your date/BST window (including runner-ups and matches outside the top 2 per category).
+            Additional fixtures matching your date/BST window (runner-ups outside the top 2 per category).
           </p>
         </div>
         <button
           onclick="copyTop4Summary()"
-          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-pitch-800 hover:bg-pitch-700 text-xs font-bold text-slate-200 border border-white/10 transition self-start sm:self-auto"
+          class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-pitch-800 hover:bg-pitch-700 text-xs font-bold text-slate-200 border border-white/10 transition self-start sm:self-auto"
         >
           <i class="fa-regular fa-copy text-emerald-400"></i>
           <span>Copy Top 4 Summary</span>
@@ -358,13 +357,13 @@
   <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
     <div class="bg-pitch-900 border border-white/15 rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
       <!-- Header -->
-      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between bg-pitch-800/80">
+      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between bg-pitch-800">
         <div>
           <div class="flex items-center gap-2 flex-wrap">
             <span id="detail-badge" class="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">
               Single Team O1.5
             </span>
-            <span id="detail-league" class="text-xs font-semibold text-cyan-400">Premier League</span>
+            <span id="detail-league" class="text-xs font-semibold text-sky-400">Premier League</span>
             <span id="detail-datetime" class="text-xs font-mono text-slate-400">2026-12-15 21:00 BST</span>
           </div>
           <h3 id="detail-title" class="text-lg sm:text-xl font-extrabold text-white mt-1">
@@ -396,7 +395,7 @@
         <!-- 10 Prediction Sources Section -->
         <div class="space-y-3">
           <div class="flex items-center justify-between">
-            <h4 class="text-xs font-extrabold uppercase tracking-wider text-cyan-400 flex items-center gap-1.5">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-sky-400 flex items-center gap-1.5">
               <i class="fa-solid fa-satellite"></i>
               10 Prediction Sources Breakdown
             </h4>
@@ -423,14 +422,14 @@
   <!-- ===================================================================== -->
   <div id="data-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
     <div class="bg-pitch-900 border border-white/15 rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between bg-pitch-800/80">
+      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between bg-pitch-800">
         <div>
           <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
-            <i class="fa-solid fa-code text-cyan-400"></i>
+            <i class="fa-solid fa-code text-sky-400"></i>
             Paste Matches &amp; JSON Import / Export
           </h3>
           <p class="text-xs text-slate-400">
-            Load JSON match feeds, export current matches to a file/clipboard, or quickly paste a new fixture.
+            Load JSON match feeds, export current matches to a file/clipboard, or quickly add a new fixture.
           </p>
         </div>
         <button onclick="closeDataModal()" class="w-9 h-9 rounded-xl bg-pitch-700 hover:bg-slate-600 text-slate-200 flex items-center justify-center transition">
@@ -440,7 +439,7 @@
 
       <div class="p-5 overflow-y-auto space-y-6">
         <!-- Quick Match Form -->
-        <div class="bg-pitch-950/80 border border-white/10 rounded-xl p-4 space-y-3">
+        <div class="bg-pitch-950/90 border border-white/10 rounded-xl p-4 space-y-3">
           <h4 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">
             1. Quick Add Fixture (with Date &amp; BST Time)
           </h4>
@@ -489,19 +488,19 @@
         </div>
 
         <!-- JSON Import / Export Editor -->
-        <div class="bg-pitch-950/80 border border-white/10 rounded-xl p-4 space-y-3">
+        <div class="bg-pitch-950/90 border border-white/10 rounded-xl p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h4 class="text-xs font-extrabold uppercase tracking-wider text-cyan-400">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-sky-400">
               2. JSON Data Feed (Import / Export / Paste)
             </h4>
             <div class="flex items-center gap-2">
-              <button onclick="exportJsonToTextarea()" class="px-2.5 py-1 rounded-lg bg-pitch-800 hover:bg-pitch-700 text-[11px] font-semibold text-slate-200 border border-white/10">
+              <button onclick="exportJsonToTextarea()" class="px-2.5 py-1.5 rounded-lg bg-pitch-800 hover:bg-pitch-700 text-[11px] font-semibold text-slate-200 border border-white/10">
                 Load Current JSON
               </button>
-              <button onclick="copyJsonFromTextarea()" class="px-2.5 py-1 rounded-lg bg-pitch-800 hover:bg-pitch-700 text-[11px] font-semibold text-emerald-300 border border-white/10">
+              <button onclick="copyJsonFromTextarea()" class="px-2.5 py-1.5 rounded-lg bg-pitch-800 hover:bg-pitch-700 text-[11px] font-semibold text-emerald-300 border border-white/10">
                 Copy JSON
               </button>
-              <button onclick="downloadJsonFile()" class="px-2.5 py-1 rounded-lg bg-pitch-800 hover:bg-pitch-700 text-[11px] font-semibold text-cyan-300 border border-white/10">
+              <button onclick="downloadJsonFile()" class="px-2.5 py-1.5 rounded-lg bg-pitch-800 hover:bg-pitch-700 text-[11px] font-semibold text-sky-300 border border-white/10">
                 Download .json
               </button>
             </div>
@@ -510,9 +509,9 @@
             id="json-editor-textarea"
             rows="8"
             placeholder="Paste valid JSON array of matches here or click 'Load Current JSON'..."
-            class="w-full p-3 rounded-xl bg-pitch-800 border border-white/10 text-xs font-mono text-slate-200 focus:outline-none focus:border-cyan-500"
+            class="w-full p-3 rounded-xl bg-pitch-800 border border-white/10 text-xs font-mono text-slate-200 focus:outline-none focus:border-sky-400"
           ></textarea>
-          <button onclick="importJsonFromTextarea()" class="w-full py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs sm:text-sm transition">
+          <button onclick="importJsonFromTextarea()" class="w-full py-2.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-extrabold text-xs sm:text-sm transition">
             <i class="fa-solid fa-upload mr-1"></i> Import JSON &amp; Update Dashboard
           </button>
         </div>
@@ -536,7 +535,7 @@
       </div>
 
       <div class="w-full bg-pitch-950 rounded-full h-2.5 overflow-hidden border border-white/10">
-        <div id="scan-progress-bar" class="bg-gradient-to-r from-emerald-500 to-cyan-400 h-full rounded-full transition-all duration-150" style="width: 0%"></div>
+        <div id="scan-progress-bar" class="bg-gradient-to-r from-emerald-500 to-sky-400 h-full rounded-full transition-all duration-150" style="width: 0%"></div>
       </div>
 
       <div id="scan-source-grid" class="grid grid-cols-2 gap-2 text-xs font-mono">
@@ -564,7 +563,7 @@
     ];
 
     // -----------------------------------------------------------------------
-    // 2. INITIAL SYSTEM HEALTH ISSUES (Detectable & Repairable via AI Prompt)
+    // 2. SYSTEM HEALTH ISSUES (Detectable & Repairable via AI Repair Prompt)
     // -----------------------------------------------------------------------
     let healthIssues = [
       {
@@ -572,7 +571,7 @@
         source: 'Opta AI',
         severity: 'warning',
         code: 'SELECTOR_DRIFT',
-        message: 'Opta AI goal-probability widget changed DOM structure on latest check; cached xG/prob values used for fallback.',
+        message: 'Opta AI goal-probability widget changed DOM structure on latest check; cached xG/prob values used as fallback.',
         detectedAt: '2026-12-15 09:40 BST'
       },
       {
@@ -586,8 +585,8 @@
     ];
 
     // -----------------------------------------------------------------------
-    // 3. SAMPLE FIXTURES ACROSS 2026-12-15 & 2026-12-16 EARLY MORNING (BST)
-    //    Each fixture strictly carries SAME-LEAGUE recent matches for both teams.
+    // 3. FIXTURES ACROSS 2026-12-15 & 2026-12-16 EARLY MORNING (BST)
+    //    Strictly carries SAME-LEAGUE recent matches for both teams.
     // -----------------------------------------------------------------------
     const INITIAL_MATCHES = [
       {
@@ -595,7 +594,7 @@
         date: '2026-12-15',
         timeBST: '20:30',
         league: 'Bundesliga',
-        category: 'single', // 'single' = Single Team Over 1.5 | 'combined' = Match Total Over 1.5
+        category: 'single',
         home: 'Bayern Munich',
         away: 'FC Augsburg',
         targetPick: 'Bayern Munich Over 1.5 Goals',
@@ -603,7 +602,6 @@
         xgSummary: '2.74 vs 0.61 xG',
         avgScore: '3 - 0',
         overProb: '91%',
-        // Mandatory League-Only History (Strictly Bundesliga matches)
         leagueHistory: {
           homeRecent: [
             { opponent: 'Heidenheim', venue: 'H', score: '3-1', teamScored: 3, teamConceded: 1, date: '2026-12-06' },
@@ -824,7 +822,7 @@
     let allMatches = JSON.parse(JSON.stringify(INITIAL_MATCHES));
 
     // -----------------------------------------------------------------------
-    // 4. DATE & NEXT-DAY EARLY BST WINDOW LOGIC (e.g. 15 Dec + 16 Dec 1am-2am)
+    // 4. DATE & NEXT-DAY EARLY BST WINDOW LOGIC (e.g., 15 Dec + 16 Dec 01:00-02:00)
     // -----------------------------------------------------------------------
     function addDaysToDateStr(dateStr, daysToAdd) {
       const [y, m, d] = dateStr.split('-').map(Number);
@@ -846,7 +844,7 @@
       }
       if (includeNextDayEarlyBST) {
         const nextDay = addDaysToDateStr(targetDate, 1);
-        // Matches on targetDate + 1 up to 05:00 BST (300 minutes), covering 01:00 - 02:00 BST cleanly
+        // Include next-day early morning fixtures up to 05:00 AM BST (300 mins)
         if (match.date === nextDay && timeToMinutes(match.timeBST) <= 5 * 60) {
           return true;
         }
@@ -883,13 +881,13 @@
 
       document.getElementById('source-pills').innerHTML = SOURCES.map(src => {
         const cls = src.active
-          ? 'bg-pitch-800 border-emerald-500/40 text-white'
-          : 'bg-pitch-950/60 border-white/5 text-slate-500 opacity-60';
+          ? 'bg-pitch-900 border-emerald-500/40 text-white'
+          : 'bg-pitch-950 border-white/5 text-slate-500 opacity-60';
         const dot = src.active ? 'bg-emerald-400' : 'bg-slate-600';
         return `
           <button
             onclick="toggleSource('${src.id}')"
-            class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition hover:border-emerald-400/60 ${cls}"
+            class="flex items-center gap-1.5 px-2.5 py-2 rounded-lg border text-xs font-medium transition hover:border-emerald-400/60 ${cls}"
             title="${src.name} — ${src.role}"
           >
             <span class="w-1.5 h-1.5 rounded-full ${dot}"></span>
@@ -904,7 +902,7 @@
       if (!src) return;
       const activeCount = SOURCES.filter(s => s.active).length;
       if (src.active && activeCount === 1) {
-        showToast('At least 1 source must stay active.', 'warning');
+        showToast('At least 1 source must remain active.', 'warning');
         return;
       }
       src.active = !src.active;
@@ -929,8 +927,8 @@
 
       container.innerHTML = healthIssues.map(issue => {
         const isWarn = issue.severity === 'warning';
-        const borderCls = isWarn ? 'border-amber-500/30 bg-amber-500/10' : 'border-cyan-500/30 bg-cyan-500/10';
-        const badgeCls = isWarn ? 'bg-amber-500/20 text-amber-300' : 'bg-cyan-500/20 text-cyan-300';
+        const borderCls = isWarn ? 'border-amber-500/30 bg-amber-500/10' : 'border-sky-400/30 bg-sky-400/10';
+        const badgeCls = isWarn ? 'bg-amber-500/20 text-amber-300' : 'bg-sky-400/20 text-sky-300';
         return `
           <div class="p-3 rounded-xl border ${borderCls} flex items-start justify-between gap-3">
             <div class="space-y-1">
@@ -969,7 +967,7 @@
         detectedAt: new Date().toISOString().replace('T', ' ').slice(0, 16) + ' BST'
       });
       renderHealthMonitor();
-      showToast('Simulated a Forebet feed warning. Click "Copy AI Repair Prompt" to generate fix instructions.', 'warning');
+      showToast('Simulated a Forebet feed warning. Click "Copy AI Repair Prompt" to copy fix instructions.', 'warning');
     }
 
     function copyAiRepairPrompt() {
@@ -980,7 +978,7 @@
 
       const promptText = [
         'Update my GoalScout 10x Pro (index.html) single-file football research tool.',
-        `Target Date: ${targetDate} (including next-day early morning matches up to 05:00 BST).`,
+        `Target Date: ${targetDate} (including next-day early morning matches up to 05:00 AM BST).`,
         'Sources (10): Squawka, Opta AI, MatchOutlook, Tofiko, Tips.gg, OLBG, Vitibet, Forebet, WinDrawWin, BettingExpert.',
         'Requirements to preserve: Top 2 Single Team Over 1.5, Top 2 Match Total Over 1.5, and strict Same-League recent match history.',
         'Detected System Health / Sync Notes:',
@@ -995,9 +993,9 @@
       const isSingle = mode === 'single';
       const accentBadge = isSingle
         ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-        : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30';
-      const accentText = isSingle ? 'text-emerald-400' : 'text-cyan-400';
-      const barGrad = isSingle ? 'from-emerald-500 to-teal-400' : 'from-cyan-500 to-blue-400';
+        : 'bg-sky-400/15 text-sky-300 border-sky-400/30';
+      const accentText = isSingle ? 'text-emerald-400' : 'text-sky-400';
+      const barGrad = isSingle ? 'from-emerald-500 to-teal-400' : 'from-sky-400 to-blue-500';
 
       const homeHist = match.leagueHistory?.homeRecent || [];
       const awayHist = match.leagueHistory?.awayRecent || [];
@@ -1007,13 +1005,16 @@
       return `
         <article class="analytics-card rounded-2xl p-5 flex flex-col justify-between transition">
           <div>
-            <!-- Header Row: Rank, League, BST Date & Time -->
+            <!-- Header Row: Rank, League, Mandatory Verification Badge, BST Date & Time -->
             <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
                 <span class="w-6 h-6 rounded-lg bg-pitch-800 border border-white/10 flex items-center justify-center text-xs font-mono font-bold text-white">
                   #${rank}
                 </span>
                 <span class="text-xs font-bold text-white">${match.league}</span>
+                <span class="px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-[10px] font-mono font-semibold flex items-center gap-1">
+                  <i class="fa-solid fa-shield-check"></i> League-Only Verified
+                </span>
               </div>
               <span class="text-xs font-mono text-slate-300 bg-pitch-950 px-2.5 py-1 rounded-lg border border-white/10">
                 <i class="fa-regular fa-clock mr-1 ${accentText}"></i>${match.date} &bull; ${match.timeBST} BST
@@ -1042,7 +1043,7 @@
             </div>
 
             <!-- Mandatory Same-League History Summary -->
-            <div class="p-3 rounded-xl bg-pitch-800/60 border border-white/5 mb-4 space-y-1.5 text-xs">
+            <div class="p-3 rounded-xl bg-pitch-800/70 border border-white/5 mb-4 space-y-1.5 text-xs">
               <div class="flex items-center justify-between text-[11px]">
                 <span class="font-bold text-slate-300">
                   <i class="fa-solid fa-trophy text-amber-400 mr-1"></i>Same-League History (${match.league})
@@ -1055,7 +1056,7 @@
               </div>
               <div class="flex items-center justify-between text-[11px] text-slate-300">
                 <span class="truncate pr-2"><strong class="text-white">${match.away}:</strong> ${awayHist.map(x => x.score).join(', ') || 'No data'}</span>
-                <span class="font-mono text-cyan-400 shrink-0">[${awayGoalsStr}]</span>
+                <span class="font-mono text-sky-400 shrink-0">[${awayGoalsStr}]</span>
               </div>
             </div>
           </div>
@@ -1067,7 +1068,7 @@
             </span>
             <button
               onclick="openDetailModal('${match.id}')"
-              class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-pitch-800 hover:bg-pitch-700 text-xs font-bold text-white border border-white/10 transition"
+              class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-pitch-800 hover:bg-pitch-700 text-xs font-bold text-white border border-white/10 transition"
             >
               <span>10-Site &amp; League Log</span>
               <i class="fa-solid fa-arrow-up-right-from-square text-[10px] ${accentText}"></i>
@@ -1088,7 +1089,7 @@
       // Update Date Window Banner
       const banner = document.getElementById('date-window-banner');
       banner.innerHTML = includeNextDayEarly
-        ? `<span><i class="fa-solid fa-circle-info text-cyan-400 mr-1.5"></i>Active Window: <strong class="text-white font-mono">${targetDate} (00:00 BST)</strong> through <strong class="text-emerald-400 font-mono">${nextDay} (05:00 BST)</strong> — includes next-day early morning matches (e.g. 01:00–02:00 BST).</span>`
+        ? `<span><i class="fa-solid fa-circle-info text-sky-400 mr-1.5"></i>Active Window: <strong class="text-white font-mono">${targetDate} (00:00 BST)</strong> through <strong class="text-emerald-400 font-mono">${nextDay} (05:00 AM BST)</strong> — includes next-day early morning matches (e.g. 01:00–02:00 BST).</span>`
         : `<span><i class="fa-solid fa-circle-info text-amber-400 mr-1.5"></i>Active Window: <strong class="text-white font-mono">${targetDate}</strong> only (next-day early BST toggle is OFF).</span>`;
 
       // Filter matches within selected date window
@@ -1153,13 +1154,13 @@
             <td class="py-3 px-3 font-bold text-white">${m.home} vs ${m.away}</td>
             <td class="py-3 px-3 text-slate-400">${m.league}</td>
             <td class="py-3 px-3">
-              <span class="px-2 py-0.5 rounded text-[11px] font-mono ${m.category === 'single' ? 'bg-emerald-500/15 text-emerald-300' : 'bg-cyan-500/15 text-cyan-300'}">
+              <span class="px-2 py-0.5 rounded text-[11px] font-mono ${m.category === 'single' ? 'bg-emerald-500/15 text-emerald-300' : 'bg-sky-400/15 text-sky-300'}">
                 ${m.targetShort}
               </span>
             </td>
             <td class="py-3 px-3 font-mono font-bold text-slate-200">${m.consensus.agreed}/${m.consensus.total} (${m.consensus.pct}%)</td>
             <td class="py-3 px-3 text-right">
-              <button onclick="openDetailModal('${m.id}')" class="text-xs font-bold text-cyan-400 hover:text-cyan-300 underline">
+              <button onclick="openDetailModal('${m.id}')" class="text-xs font-bold text-sky-400 hover:text-sky-300 underline">
                 Open Log
               </button>
             </td>
@@ -1182,7 +1183,7 @@
       badge.textContent = isSingle ? 'Category 1 • Single Team Over 1.5' : 'Category 2 • Match Total Over 1.5';
       badge.className = isSingle
         ? 'text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300'
-        : 'text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300';
+        : 'text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-sky-400/20 text-sky-300';
 
       document.getElementById('detail-league').textContent = match.league;
       document.getElementById('detail-league-name-inline').textContent = match.league;
@@ -1199,10 +1200,10 @@
         <div class="p-3.5 rounded-xl bg-pitch-950/90 border border-white/10 space-y-2">
           <div class="text-xs font-extrabold text-white flex items-center justify-between">
             <span>${teamName}</span>
-            <span class="text-[10px] font-mono text-slate-400">${match.league} Only</span>
+            <span class="text-[10px] font-mono text-emerald-300">${match.league} Only</span>
           </div>
           ${items.length ? items.map(item => `
-            <div class="flex items-center justify-between text-xs py-1.5 px-2.5 rounded-lg bg-pitch-800/70 border border-white/5">
+            <div class="flex items-center justify-between text-xs py-1.5 px-2.5 rounded-lg bg-pitch-800/80 border border-white/5">
               <span class="text-slate-300">
                 <span class="font-mono text-[10px] text-slate-400 mr-1">[${item.venue}]</span>
                 vs ${item.opponent}
@@ -1432,7 +1433,7 @@
       const top2Combined = windowMatches.filter(m => m.category === 'combined').slice(0, 2);
 
       const lines = [
-        `GOALHandler 10X PRO — TOP 4 PICKS (${targetDate} BST)`,
+        `GOALSCOUT 10X PRO — TOP 4 PICKS (${targetDate} BST)`,
         '',
         'TOP 2 SINGLE TEAM OVER 1.5:',
         ...(top2Single.length ? top2Single.map((m, idx) => `${idx + 1}. ${m.home} vs ${m.away} [${m.league}] (${m.date} ${m.timeBST} BST) -> ${m.targetPick} (${m.consensus.agreed}/${m.consensus.total})`) : ['None in window']),
@@ -1464,12 +1465,12 @@
       const styles = {
         success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
         warning: 'bg-amber-950/95 border-amber-500/50 text-amber-200',
-        info: 'bg-pitch-800/95 border-cyan-500/50 text-slate-100'
+        info: 'bg-pitch-900/95 border-sky-400/50 text-slate-100'
       };
       const icons = {
         success: 'fa-circle-check text-emerald-400',
         warning: 'fa-triangle-exclamation text-amber-400',
-        info: 'fa-circle-info text-cyan-400'
+        info: 'fa-circle-info text-sky-400'
       };
       el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-medium transition-all duration-300 ${styles[type] || styles.info}`;
       el.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${msg}</span>`;
