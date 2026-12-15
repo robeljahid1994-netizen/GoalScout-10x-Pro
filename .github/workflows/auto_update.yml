@@ -1,0 +1,37 @@
+name: Daily GoalScout Auto Update
+
+on:
+  schedule:
+    # প্রতিদিন সকাল ৬:০০ UTC = দুপুর ১২:০০ BST (বাংলাদেশ সময়)
+    - cron: "0 6 * * *"
+    # প্রতিদিন দুপুর ১২:০০ UTC = সন্ধ্যা ৬:০০ BST (বাংলাদেশ সময়)
+    - cron: "0 12 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  update-matches:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run daily match research & filter script
+        env:
+          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+        run: python scripts/fetch_matches.py
+
+      - name: Commit and push updated matches.json
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GoalScout Bot"
+          git add matches.json
+          git diff --staged --quiet || git commit -m "Auto-update daily matches.json (BST)"
+          git push
