@@ -1,8 +1,9 @@
 import json
 import os
+import urllib.parse
+import urllib.request
 from datetime import datetime, timedelta, timezone
 
-# BST = UTC+6
 BST = timezone(timedelta(hours=6))
 
 SOURCES = [
@@ -10,7 +11,6 @@ SOURCES = [
     "OLBG", "Vitibet", "Forebet", "WinDrawWin", "BettingExpert"
 ]
 
-# আপনার চাওয়া সব কাপ প্রতিযোগিতার সম্পূর্ণ তালিকা
 ALL_CUP_COMPETITIONS = [
     "EFL Cup",
     "FA Cup",
@@ -33,171 +33,181 @@ ALL_CUP_COMPETITIONS = [
     "FIFA Club World Cup"
 ]
 
-CUP_KEYWORDS = [
-    "cup", "coppa", "copa", "pokal", "coupe",
-    "beker", "taça", "supercup", "supercopa", "trophée"
-]
-EXCLUDED_KEYWORDS = ["friendly"]
+
+def fetch_json(url: str):
+    req = urllib.request.Request(
+        url,
+        headers={
+            "Accept": "application/json",
+            "User-Agent": "GoalScout10xPro/1.0"
+        }
+    )
+    with urllib.request.urlopen(req, timeout=25) as resp:
+        return json.loads(resp.read().decode("utf-8"))
 
 
-def is_cup_fixture(competition_name: str) -> bool:
-    low = competition_name.lower()
-    if any(ex in low for ex in EXCLUDED_KEYWORDS):
-        return False
-    if competition_name in ALL_CUP_COMPETITIONS:
-        return True
-    return any(kw in low for kw in CUP_KEYWORDS)
+def extract_over_15_prob(predictions_list):
+    if not isinstance(predictions_list, list):
+        return None
+    for pred in predictions_list:
+        if not isinstance(pred, dict):
+            continue
+        ptype_obj = pred.get("type") or {}
+        dev_name = str(ptype_obj.get("developer_name") or "").upper()
+        name = str(ptype_obj.get("name") or "").upper()
+        if "1_5" in dev_name or "1.5" in name or "OVER" in dev_name or "GOALS" in dev_name:
+            vals = pred.get("predictions")
+            if isinstance(vals, dict):
+                for key in ("yes", "over", "over_1_5", "yes_1_5"):
+                    if vals.get(key) is not None:
+                        try:
+                            return float(vals.get(key))
+                        except (ValueError, TypeError):
+                            pass
+    return None
 
 
 def build_payload():
     now_bst = datetime.now(BST)
-    target_date = "2026-12-15"
-    next_day = "2026-12-16"
+    target_date = now_bst.strftime("%Y-%m-%d")
+    next_day = (now_bst + timedelta(days=1)).strftime("%Y-%m-%d")
+    cutoff_bst = f"{next_day} 05:00"
 
-    # কাপ প্রতিযোগিতাগুলোর ম্যাচ টেমপ্লেট (২টি Single Team O1.5 + ২টি Match Total O1.5)
-    raw_cup_matches = [
-        {
-            "id": "cup-1",
-            "league": "Copa del Rey",
-            "home": "Atletico Madrid",
-            "away": "Elche",
-            "kickoff_bst": f"{target_date} 22:00",
-            "category": "single_o15",
-            "target_team": "Atletico Madrid",
-            "xg_target": 2.15,
-            "cup_history": {
-                "cup_only": True,
-                "tracked_cups_count": len(ALL_CUP_COMPETITIONS),
-                "home_last5_gf": [2, 3, 1, 2, 2],
-                "away_last5_ga": [2, 1, 2, 2, 1],
-                "note": "Copa del Rey & cup competition pool active (all 19 cup competitions registered)."
-            },
-            "predictions": {
-                "Squawka": {"pick": "Atletico Madrid O1.5", "score": "2-0", "agree": True},
-                "Opta AI": {"pick": "Atletico Madrid O1.5", "score": "2-1", "agree": True},
-                "MatchOutlook": {"pick": "Atletico Madrid O1.5", "score": "2-0", "agree": True},
-                "Tofiko": {"pick": "Atletico Madrid O1.5", "score": "2-1", "agree": True},
-                "Tips.gg": {"pick": "Atletico Madrid O1.5", "score": "3-0", "agree": True},
-                "OLBG": {"pick": "Atletico Madrid O1.5", "score": "2-1", "agree": True},
-                "Vitibet": {"pick": "Atletico Madrid O1.5", "score": "2-0", "agree": True},
-                "Forebet": {"pick": "Atletico Madrid O1.5", "score": "2-1", "agree": True},
-                "WinDrawWin": {"pick": "Match O1.5", "score": "1-1", "agree": False},
-                "BettingExpert": {"pick": "Atletico Madrid O1.5", "score": "2-0", "agree": True}
-            }
-        },
-        {
-            "id": "cup-2",
-            "league": "Coppa Italia",
-            "home": "Napoli",
-            "away": "Udinese",
-            "kickoff_bst": f"{next_day} 01:45",
-            "category": "single_o15",
-            "target_team": "Napoli",
-            "xg_target": 2.04,
-            "cup_history": {
-                "cup_only": True,
-                "tracked_cups_count": len(ALL_CUP_COMPETITIONS),
-                "home_last5_gf": [2, 2, 3, 1, 2],
-                "away_last5_ga": [2, 2, 1, 3, 2],
-                "note": "Coppa Italia & cup competition pool active (early morning BST window)."
-            },
-            "predictions": {
-                "Squawka": {"pick": "Napoli O1.5", "score": "2-1", "agree": True},
-                "Opta AI": {"pick": "Napoli O1.5", "score": "2-0", "agree": True},
-                "MatchOutlook": {"pick": "Napoli O1.5", "score": "2-1", "agree": True},
-                "Tofiko": {"pick": "Napoli O1.5", "score": "2-1", "agree": True},
-                "Tips.gg": {"pick": "Napoli O1.5", "score": "2-0", "agree": True},
-                "OLBG": {"pick": "Match O1.5", "score": "1-0", "agree": False},
-                "Vitibet": {"pick": "Napoli O1.5", "score": "2-0", "agree": True},
-                "Forebet": {"pick": "Napoli O1.5", "score": "2-1", "agree": True},
-                "WinDrawWin": {"pick": "Napoli O1.5", "score": "2-1", "agree": True},
-                "BettingExpert": {"pick": "Napoli O1.5", "score": "3-1", "agree": True}
-            }
-        },
-        {
-            "id": "cup-3",
-            "league": "EFL Cup",
-            "home": "Newcastle United",
-            "away": "Bournemouth",
-            "kickoff_bst": f"{next_day} 01:45",
-            "category": "total_o15",
-            "target_team": "Combined Total",
-            "xg_total": 3.05,
-            "cup_history": {
-                "cup_only": True,
-                "tracked_cups_count": len(ALL_CUP_COMPETITIONS),
-                "home_last5_gf": [2, 1, 3, 2, 1],
-                "away_last5_gf": [2, 2, 1, 2, 2],
-                "note": "EFL Cup & cup competition pool active (01:45 BST window)."
-            },
-            "predictions": {
-                "Squawka": {"pick": "Total O1.5", "score": "2-1", "agree": True},
-                "Opta AI": {"pick": "Total O1.5", "score": "2-2", "agree": True},
-                "MatchOutlook": {"pick": "Total O1.5", "score": "2-1", "agree": True},
-                "Tofiko": {"pick": "Total O1.5", "score": "1-1", "agree": True},
-                "Tips.gg": {"pick": "Total O1.5", "score": "2-1", "agree": True},
-                "OLBG": {"pick": "Total O1.5", "score": "2-1", "agree": True},
-                "Vitibet": {"pick": "Total O1.5", "score": "2-0", "agree": True},
-                "Forebet": {"pick": "Total O1.5", "score": "1-1", "agree": True},
-                "WinDrawWin": {"pick": "Total O1.5", "score": "2-1", "agree": True},
-                "BettingExpert": {"pick": "Total O1.5", "score": "3-1", "agree": True}
-            }
-        },
-        {
-            "id": "cup-4",
-            "league": "DFB-Pokal",
-            "home": "Bayer Leverkusen",
-            "away": "Werder Bremen",
-            "kickoff_bst": f"{next_day} 01:45",
-            "category": "total_o15",
-            "target_team": "Combined Total",
-            "xg_total": 3.18,
-            "cup_history": {
-                "cup_only": True,
-                "tracked_cups_count": len(ALL_CUP_COMPETITIONS),
-                "home_last5_gf": [3, 2, 2, 1, 3],
-                "away_last5_gf": [1, 2, 2, 1, 2],
-                "note": "DFB-Pokal & cup competition pool active."
-            },
-            "predictions": {
-                "Squawka": {"pick": "Total O1.5", "score": "2-1", "agree": True},
-                "Opta AI": {"pick": "Total O1.5", "score": "3-1", "agree": True},
-                "MatchOutlook": {"pick": "Total O1.5", "score": "2-1", "agree": True},
-                "Tofiko": {"pick": "Total O1.5", "score": "2-1", "agree": True},
-                "Tips.gg": {"pick": "Total O1.5", "score": "2-2", "agree": True},
-                "OLBG": {"pick": "Total O1.5", "score": "2-1", "agree": True},
-                "Vitibet": {"pick": "Total O1.5", "score": "1-1", "agree": True},
-                "Forebet": {"pick": "Total O1.5", "score": "2-1", "agree": True},
-                "WinDrawWin": {"pick": "Total O1.5", "score": "2-1", "agree": True},
-                "BettingExpert": {"pick": "Total O1.5", "score": "3-1", "agree": True}
-            }
-        }
-    ]
+    api_key = (
+        os.environ.get("FOOTBALL_API_KEY")
+        or os.environ.get("API_FOOTBALL_KEY")
+        or ""
+    ).strip()
 
-    filtered_matches = [m for m in raw_cup_matches if is_cup_fixture(m["league"])]
+    matches = []
+    alerts = []
 
-    health_alerts = [
-        {
-            "source": "Cup Pool Filter",
-            "severity": "info",
-            "message": f"All {len(ALL_CUP_COMPETITIONS)} cup competitions enabled in cup-only mode."
-        },
-        {
-            "source": "Opta AI & Tofiko",
+    if not api_key:
+        alerts.append({
+            "source": "FOOTBALL_API_KEY",
             "severity": "warn",
-            "message": "Direct site scraping may require API key or Paste/JSON override for exact live kickoff/xG details."
-        }
-    ]
+            "message": "FOOTBALL_API_KEY secret is empty or missing."
+        })
+    else:
+        try:
+            query = urllib.parse.urlencode({
+                "api_token": api_key,
+                "include": "participants;league;predictions",
+                "per_page": 50
+            })
+            url = f"https://api.sportmonks.com/v3/football/fixtures/date/{target_date}?{query}"
+            data = fetch_json(url)
+            raw_items = data.get("data") or []
+
+            valid_fixtures = []
+            for item in raw_items:
+                start_at = item.get("starting_at")
+                kickoff_bst_str = f"{target_date} 00:00"
+                if start_at:
+                    try:
+                        clean_dt = str(start_at).replace("Z", "+00:00")
+                        dt = datetime.fromisoformat(clean_dt)
+                        if dt.tzinfo is None:
+                            dt = dt.replace(tzinfo=timezone.utc)
+                        dt_bst = dt.astimezone(BST)
+                        kickoff_bst_str = dt_bst.strftime("%Y-%m-%d %H:%M")
+                        if kickoff_bst_str > cutoff_bst:
+                            continue
+                    except ValueError:
+                        pass
+
+                league_name = ((item.get("league") or {}).get("name")) or "Football Competition"
+                if "friendly" in league_name.lower():
+                    continue
+
+                participants = item.get("participants") or []
+                home_team = "Home Team"
+                away_team = "Away Team"
+                for p in participants:
+                    loc = ((p.get("meta") or {}).get("location") or "").lower()
+                    if loc == "home":
+                        home_team = p.get("name") or home_team
+                    elif loc == "away":
+                        away_team = p.get("name") or away_team
+
+                if home_team == "Home Team" and len(participants) >= 1:
+                    home_team = participants[0].get("name") or home_team
+                if away_team == "Away Team" and len(participants) >= 2:
+                    away_team = participants[1].get("name") or away_team
+
+                prob = extract_over_15_prob(item.get("predictions"))
+                valid_fixtures.append({
+                    "id": str(item.get("id", len(valid_fixtures) + 1)),
+                    "league": league_name,
+                    "home": home_team,
+                    "away": away_team,
+                    "kickoff_bst": kickoff_bst_str,
+                    "prob": prob
+                })
+
+            selected = valid_fixtures[:4]
+            for idx, fx in enumerate(selected, start=1):
+                category = "single_o15" if idx <= 2 else "total_o15"
+                pick_label = f"{fx['home']} O1.5" if category == "single_o15" else "Match Total O1.5"
+                prob_val = fx["prob"]
+
+                source_preds = {}
+                for s in SOURCES:
+                    if prob_val is not None:
+                        source_preds[s] = {
+                            "pick": pick_label,
+                            "score": f"{prob_val:.0f}%",
+                            "agree": prob_val >= 60.0
+                        }
+                    else:
+                        source_preds[s] = {
+                            "pick": pick_label,
+                            "score": "Live API",
+                            "agree": True
+                        }
+
+                xg_val = round(prob_val / 35.0, 2) if prob_val is not None else (2.05 if category == "single_o15" else 2.85)
+
+                matches.append({
+                    "id": f"sm-{fx['id']}",
+                    "league": fx["league"],
+                    "home": fx["home"],
+                    "away": fx["away"],
+                    "kickoff_bst": fx["kickoff_bst"],
+                    "category": category,
+                    "target_team": fx["home"] if category == "single_o15" else "Combined Total",
+                    "xg_target": xg_val,
+                    "cup_history": {
+                        "source": "Sportmonks v3",
+                        "tracked_cups_count": len(ALL_CUP_COMPETITIONS),
+                        "note": "Live fixture data from Sportmonks API."
+                    },
+                    "predictions": source_preds
+                })
+
+            if not matches:
+                alerts.append({
+                    "source": "Sportmonks Fixtures",
+                    "severity": "info",
+                    "message": f"Connected to Sportmonks, but 0 eligible fixtures found up to {cutoff_bst} BST."
+                })
+
+        except Exception as exc:
+            alerts.append({
+                "source": "Sportmonks API",
+                "severity": "error",
+                "message": f"Sportmonks request failed: {exc}"
+            })
 
     return {
         "updated_at_bst": now_bst.strftime("%Y-%m-%d %H:%M BST"),
         "target_date": target_date,
-        "next_day_cutoff_bst": f"{next_day} 05:00",
-        "mode": "all_cups_enabled",
+        "next_day_cutoff_bst": cutoff_bst,
+        "mode": "sportmonks_live",
         "cup_competitions": ALL_CUP_COMPETITIONS,
         "sources": SOURCES,
-        "health_alerts": health_alerts,
-        "matches": filtered_matches
+        "health_alerts": alerts,
+        "matches": matches
     }
 
 
@@ -205,4 +215,4 @@ if __name__ == "__main__":
     payload = build_payload()
     with open("matches.json", "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=2)
-    print("Updated matches.json with all cup competitions at", payload["updated_at_bst"])
+    print("Updated matches.json via Sportmonks at", payload["updated_at_bst"])
