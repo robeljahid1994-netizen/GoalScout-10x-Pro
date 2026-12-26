@@ -1,7 +1,7 @@
 {
-  "updated_at_bst": "2026-12-25 18:47 BST",
-  "target_date": "2026-12-25",
-  "next_day_cutoff_bst": "2026-12-26 05:00",
+  "updated_at_bst": "2026-12-26 12:29 BST",
+  "target_date": "2026-12-26",
+  "next_day_cutoff_bst": "2026-12-27 05:00",
   "mode": "10_sources_common_highest_score",
   "cup_competitions": [
     "EFL Cup",
